@@ -1,0 +1,38 @@
+<section class="bg-white rounded-lg shadow overflow-hidden">
+      @if (loading()) {
+        <div class="p-6 text-center text-gray-500">Cargando proveedores...</div>
+      } @else if (proveedores().length === 0) {
+        <div class="p-6 text-center text-gray-500">No hay proveedores para mostrar.</div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm text-left">
+            <thead class="bg-gray-100 text-gray-700 uppercase text-xs">
+              <tr>
+                <th class="p-3">
+                  <input type="checkbox" class="accent-blue-600" [checked]="todosSeleccionados()" (change)="toggleTodos.emit()">
+                </th>
+                <th class="p-3">Fecha</th>
+                <th class="p-3">Comprobante</th>
+                <th class="p-3">Proveedor</th>
+                <th class="p-3">CBU</th>
+                <th class="p-3 text-right">Monto</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              @for (p of proveedores(); track getKey(p)) {
+                <tr class="hover:bg-gray-50 transition" [class.bg-blue-50]="seleccionados().has(getKey(p))">
+                  <td class="p-3">
+                    <input type="checkbox" class="accent-blue-600" [checked]="seleccionados().has(getKey(p))" (change)="toggleSeleccion.emit(p)">
+                  </td>
+                  <td class="p-3 text-gray-700">{{ p.fecha | date:'dd/MM/yyyy' }}</td>
+                  <td class="p-3 font-medium text-gray-900">#{{ p.nComp }}</td>
+                  <td class="p-3 text-gray-800">{{ p.nomProvee }}</td>
+                  <td class="p-3 font-mono text-gray-600">{{ p.cbu }}</td>
+                  <td class="p-3 text-right font-semibold text-gray-900">{{ p.monto | currency:'ARS':'symbol-narrow':'1.2-2':'es-AR' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>

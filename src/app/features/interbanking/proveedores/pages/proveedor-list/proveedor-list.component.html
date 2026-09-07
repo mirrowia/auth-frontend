@@ -1,0 +1,46 @@
+<div class="p-6 space-y-6">
+
+  <!-- 1. HEADER -->
+  <app-proveedor-header
+    [loading]="loading()"
+    [seleccionadosCount]="seleccionados().size"
+    [isAdmin]="isAdmin()"
+    (goBack)="goBack()"
+    (cargar)="cargarProveedores()"
+    (exportar)="enviarSeleccionados()">
+  </app-proveedor-header>
+
+  <!-- BANNER DE ERRORES -->
+  <app-proveedor-error-banner
+    [errors]="validationErrors()"
+    (cerrar)="cerrarErroresValidation()">
+  </app-proveedor-error-banner>
+
+  <!-- 2. MÉTRICAS -->
+  <app-proveedor-metrics
+    [totalComprobantes]="proveedoresFiltrados().length"
+    [montoTotal]="total()"
+    [seleccionadosCount]="seleccionados().size"
+    [ultimaActualizacion]="ultimaActualizacion()">
+  </app-proveedor-metrics>
+
+  <!-- 3. FILTROS -->
+  <app-proveedor-filtros
+    [desde]="desde()"
+    [hasta]="hasta()"
+    (desdeChange)="onDesdeChange($event)"
+    (hastaChange)="onHastaChange($event)"
+    (limpiar)="limpiarFiltroFechas()">
+  </app-proveedor-filtros>
+
+  <!-- 4. TABLA -->
+  <app-proveedor-tabla
+    [proveedores]="proveedoresFiltrados()"
+    [seleccionados]="seleccionados()"
+    [todosSeleccionados]="todosSeleccionados()"
+    [loading]="loading()"
+    (toggleSeleccion)="toggleSeleccion($event)"
+    (toggleTodos)="toggleTodos()">
+  </app-proveedor-tabla>
+
+</div>

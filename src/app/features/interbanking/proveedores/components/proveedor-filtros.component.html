@@ -1,0 +1,21 @@
+<section class="w-full bg-white rounded-lg shadow p-4">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <div class="flex flex-wrap gap-3 items-end">
+        <div class="flex flex-col">
+        <label class="text-xs text-gray-600">Desde</label>
+        <input type="date" class="px-3 py-2 border rounded-lg text-sm" [value]="formatDate(desde())" (change)="desdeChange.emit($any($event.target).value)" />
+        </div>
+
+        <div class="flex flex-col">
+        <label class="text-xs text-gray-600">Hasta</label>
+        <input type="date" class="px-3 py-2 border rounded-lg text-sm" [value]="formatDate(hasta())" (change)="hastaChange.emit($any($event.target).value)" />
+        </div>
+
+        <button type="button" class="px-3 py-2 rounded-lg bg-gray-200 text-gray-800 text-sm hover:bg-gray-300" (click)="limpiar.emit()">
+        Limpiar
+        </button>
+    </div>
+
+    <div class="text-sm text-gray-500">Filtrando por rango de fechas</div>
+    </div>
+</section>

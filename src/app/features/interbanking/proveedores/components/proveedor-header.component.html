@@ -1,0 +1,39 @@
+<section class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="text-xs uppercase tracking-wider text-gray-500 font-bold">Interbanking</p>
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Proveedores pendientes</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 sm:justify-end">
+        <div class="flex items-center gap-2">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-sm font-medium shadow-sm hover:bg-gray-50 transition-all active:scale-95" (click)="volver()">
+            ← Volver
+          </button>
+          @if (isAdmin()) {
+            <button type="button" routerLink="/admin" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#eec302] text-amber-950 text-sm font-semibold shadow-sm hover:bg-[#d8b002] transition-all active:scale-95">
+              Panel Admin
+            </button>
+          }
+        </div>
+
+        <div class="hidden sm:block h-6 w-px bg-gray-300 mx-0.5"></div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium shadow-sm hover:bg-blue-700 transition-all active:scale-95 disabled:opacity-50" (click)="exportar.emit()" [disabled]="seleccionadosCount() === 0">
+            Exportar Seleccionados ({{ seleccionadosCount() }})
+          </button>
+
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-sm font-medium shadow-sm hover:bg-gray-50 transition-all active:scale-95 disabled:opacity-50" (click)="cargar.emit()" [disabled]="loading()">
+            {{ loading() ? 'Cargando...' : 'Actualizar' }}
+          </button>
+
+          <!-- Botón Cerrar Sesión -->
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-red-200 text-red-600 text-sm font-medium shadow-sm hover:bg-red-50 hover:border-red-300 transition-all active:scale-95" (click)="onLogout()">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="w-4 h-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+            </svg>
+            Salir
+          </button>
+        </div>
+      </div>
+    </section>

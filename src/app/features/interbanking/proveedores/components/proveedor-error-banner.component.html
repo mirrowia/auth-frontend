@@ -1,0 +1,49 @@
+@if (errors().length > 0) {
+    <!-- Backdrop (Fondo oscuro) -->
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    
+    <!-- Modal Content -->
+    <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden transform transition-all">
+        
+        <!-- Header -->
+        <div class="bg-red-50 px-6 py-4 border-b border-red-100 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="p-2 bg-red-100 rounded-full text-red-600">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            </div>
+            <h3 class="text-lg font-bold text-red-900">Errores de Validación</h3>
+        </div>
+        <button (click)="cerrar.emit()" class="text-gray-400 hover:text-gray-600 font-bold p-1 rounded-lg">
+            ✕
+        </button>
+        </div>
+
+        <!-- Body / Lista de errores -->
+        <div class="p-6 max-h-80 overflow-y-auto">
+        <p class="text-sm text-gray-600 mb-3 font-medium">
+            No se pudo generar el archivo para Interbanking por los siguientes motivos:
+        </p>
+        <ul class="space-y-2 text-sm text-red-700 bg-red-50/50 p-3 rounded-lg border border-red-100">
+            @for (err of errors(); track $index) {
+            <li class="flex items-start space-x-2">
+                <span class="text-red-500 font-bold">•</span>
+                <span>{{ err }}</span>
+            </li>
+            }
+        </ul>
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-gray-50 px-6 py-3 flex justify-end">
+        <button 
+            (click)="cerrar.emit()" 
+            class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white font-medium text-sm rounded-lg shadow-sm transition-colors">
+            Entendido
+        </button>
+        </div>
+
+    </div>
+    </div>
+}
