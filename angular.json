@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "Interbanking": {
+    "Auth": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -55,14 +55,14 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "port": 8100
+            "port": 4200
           },
           "configurations": {
             "production": {
-              "buildTarget": "Interbanking:build:production"
+              "buildTarget": "Auth:build:production"
             },
             "development": {
-              "buildTarget": "Interbanking:build:development"
+              "buildTarget": "Auth:build:development"
             }
           },
           "defaultConfiguration": "development"

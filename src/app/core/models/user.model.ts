@@ -1,21 +1,19 @@
-export interface Usuario {
+export interface User {
   id: number;
-  name?: string;
-  lastName?: string;
+  name: string;
+  lastName: string;
+  email: string;
   username: string;
-  email?: string;
-  role: string;
-  active: boolean;
-  lastLogin?: string | Date;
-  createdAt?: string | Date;
+  enabled: boolean;
+  lastLogin: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface UserUpdateRequest {
-  name?: string;
-  lastName?: string;
-  username?: string;
-  email?: string;
-  password?: string;
-  role?: string;
-  active?: boolean;
+  name: string;
+  lastName: string;
+  email: string;
+  username: string;
+  enabled: boolean;
 }

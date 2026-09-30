@@ -1,113 +1,172 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs/operators';
-import { Observable } from 'rxjs';
-import { ConfigService } from './config.service';
-import { RegisterRequest, RegisterResponse, LoginRequest, LoginResponse } from '../models/auth.model';
 import { Router } from '@angular/router';
+import { Observable, tap, map, catchError, of } from 'rxjs';
+import { ConfigService } from './config.service';
+import { LoginRequest, LoginResponse, MeResponse, SessionResponse, TokenResponse } from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private router = inject(Router);
 
-  private readonly TOKEN_KEY = 'interbankingToken';
+  private readonly router = inject(Router);
+  private readonly configService = inject(ConfigService);
+  private readonly http = inject(HttpClient);
+
   private readonly USERNAME_KEY = 'username';
 
-  // Inyectamos el ConfigService
-  private configService = inject(ConfigService);
-  private http = inject(HttpClient);
+  private readonly currentUser =
+    signal<MeResponse | null>(null);
 
-  // Usamos un getter para obtener la URL del ConfigService
   private get apiUrl(): string {
     return this.configService.apiUrl;
   }
 
-  register(data: RegisterRequest): Observable<RegisterResponse> {
-    return this.http.post<RegisterResponse>(`${this.apiUrl}/auth/register`, data);
+  login(
+    data: LoginRequest
+  ): Observable<LoginResponse> {
+
+    return this.http
+      .post<LoginResponse>(
+        `${this.apiUrl}/auth/login`,
+        data,
+        {
+          withCredentials: true
+        }
+      );
   }
 
-  login(data: LoginRequest): Observable<LoginResponse> {
-    
-    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, data)
+  session(): Observable<SessionResponse> {
+
+    return this.http
+      .get<SessionResponse>(
+        `${this.apiUrl}/auth/session`,
+        {
+          withCredentials: true
+        }
+      );
+  }
+
+  me(): Observable<MeResponse> {
+
+    return this.http
+      .get<MeResponse>(
+        `${this.apiUrl}/auth/me`,
+        {
+          withCredentials: true
+        }
+      )
       .pipe(
-        tap(response => {
-          this.saveToken(response.token);
-          this.saveUsername(response.username);
+        tap(user => {
+          this.currentUser.set(user);
+
+          localStorage.setItem(
+            this.USERNAME_KEY,
+            user.username
+          );
         })
       );
   }
 
-  logout(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.USERNAME_KEY);
-    
-    this.router.navigate(['/auth/login']);
+  logout(): Observable<void> {
+
+    return this.http
+      .post<void>(
+        `${this.apiUrl}/auth/logout`,
+        {},
+        {
+          withCredentials: true
+        }
+      )
+      .pipe(
+        tap(() => {
+          this.currentUser.set(null);
+
+          this.router.navigate([
+            '/auth/login'
+          ]);
+        })
+      );
   }
 
-  getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+  refresh(): Observable<TokenResponse> {
+
+    return this.http
+      .post<TokenResponse>(
+        `${this.apiUrl}/auth/refresh`,
+        {},
+        {
+          withCredentials: true
+        }
+      );
   }
 
   getUsername(): string | null {
-    return localStorage.getItem(this.USERNAME_KEY);
-  }
 
-  isAuthenticated(): boolean {
-    return !!this.getToken();
-  }
-
-  // Extrae la lista de roles desde el payload del JWT
-  getRoles(): string[] {
-    const token = this.getToken();
-    if (!token) return [];
-
-    try {
-      const payloadBase64 = token.split('.')[1];
-      if (!payloadBase64) return [];
-
-      // Decodificación UTF-8 segura de Base64URL
-      const base64 = payloadBase64.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(
-        atob(base64)
-          .split('')
-          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join('')
+    return this.currentUser()?.username
+      ?? localStorage.getItem(
+        this.USERNAME_KEY
       );
+  }
 
-      const decoded = JSON.parse(jsonPayload);
+  isAuthenticated(): Observable<boolean> {
 
-      // Busca el claim donde Spring Security suele empaquetar los roles
-      const roles = decoded.roles || decoded.authorities || decoded.role || [];
+    return this.me().pipe(
+      map(() => true),
 
-      if (typeof roles === 'string') {
-        return [roles];
-      }
+      catchError(err => {
 
-      return Array.isArray(roles) ? roles : [];
-    } catch (error) {
-      console.error('Error al decodificar el token JWT:', error);
-      return [];
+        if (err.status === 401) {
+          this.currentUser.set(null);
+          return of(false);
+        }
+
+        throw err;
+      })
+    );
+  }
+
+  hasRole(
+    requiredRole: string
+  ): boolean {
+
+    const user = this.currentUser();
+
+    if (!user) {
+      return false;
     }
+
+    const cleanRequiredRole =
+      requiredRole.replace(/^ROLE_/, '');
+
+    return user.applications.some(
+      application => {
+
+        const cleanRole =
+          application.roleName.replace(
+            /^ROLE_/,
+            ''
+          );
+
+        return cleanRole === cleanRequiredRole;
+      }
+    );
   }
 
-  // Verifica si el usuario posee un rol específico.
-  hasRole(requiredRole: string): boolean {
-    const roles = this.getRoles();
-    const cleanRequiredRole = requiredRole.replace(/^ROLE_/, '');
+  selectApplication(
+    applicationCode: string
+  ): Observable<void> {
 
-    return roles.some(role => {
-      const cleanRole = role.replace(/^ROLE_/, '');
-      return cleanRole === cleanRequiredRole;
-    });
-  }
-
-  private saveToken(token: string): void {
-    localStorage.setItem(this.TOKEN_KEY, token);
-  }
-
-  private saveUsername(username: string): void {
-    localStorage.setItem(this.USERNAME_KEY, username);
+    return this.http
+      .post<void>(
+        `${this.apiUrl}/auth/select-application`,
+        {
+          applicationCode
+        },
+        {
+          withCredentials: true
+        }
+      );
   }
 }

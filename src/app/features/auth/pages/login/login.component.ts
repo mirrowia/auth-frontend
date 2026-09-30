@@ -1,4 +1,4 @@
-import { Component, inject, Inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,42 +12,97 @@ import { ConfigService } from '../../../../core/services/config.service';
   templateUrl: './login.component.html'
 })
 export class LoginComponent implements OnInit {
-  private configService = inject(ConfigService);
+  private readonly configService = inject(ConfigService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   username = '';
   password = '';
-  error = '';
-  returnUrl: string = '/';
 
-  constructor(
-    private route: ActivatedRoute,
-    private authService: AuthService,
-    private router: Router,
-  ) {}
+  error = signal('');
+  loading = signal(false);
 
-  ngOnInit() {
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+  returnUrl = '/';
+
+  ngOnInit(): void {
+    this.returnUrl =
+      this.route.snapshot.queryParams['returnUrl'] || '/';
   }
 
   login(): void {
-    this.error = '';
+    if (this.loading()) {
+      return;
+    }
 
-    this.authService.login({
-      username: this.username,
-      password: this.password
-    }).subscribe({
-      next: () => {
-        //retorno a la URL original
-        this.router.navigateByUrl(this.returnUrl);
+    this.error.set('');
 
-      },
-      error: () => {
-        this.error = 'Credenciales inválidas';
-      }
-    });
+    if (!this.username.trim() || !this.password) {
+      this.error.set('Ingrese usuario y contraseña.');
+      return;
+    }
+
+    this.loading.set(true);
+
+    this.authService
+      .login({
+        username: this.username.trim(),
+        password: this.password
+      })
+      .subscribe({
+        next: response => {
+
+          const applications = response.applications;
+
+          this.loading.set(false);
+
+          if (!applications || applications.length === 0) {
+            this.error.set(
+              'El usuario no tiene aplicaciones asignadas, solicite el acceso a un administrador.'
+            );
+            return;
+          }
+
+          if (this.returnUrl && this.returnUrl !== '/') {
+            window.location.href = this.returnUrl;
+            return;
+          }
+
+          this.router.navigate(['/portal/applications']);
+        },
+
+        error: err => {
+          this.loading.set(false);
+
+          console.error(
+            'Error de login:',
+            err
+          );
+
+          if (err.status === 401) {
+            this.error.set(
+              'Usuario o contraseña inválidos.'
+            );
+          } else if (err.status === 0) {
+            this.error.set(
+              'No se pudo conectar con el servidor de autenticación.'
+            );
+          } else {
+            this.error.set(
+              err?.error?.message ||
+              'Ocurrió un error al iniciar sesión.'
+            );
+          }
+        }
+      });
+  }
+
+  forgotPassword(): void {
+    // TODO: implementar recuperación de contraseña
   }
 
   goBack(): void {
-    window.location.href = this.configService.webUrl;
+    window.location.href =
+      this.configService.webUrl;
   }
 }

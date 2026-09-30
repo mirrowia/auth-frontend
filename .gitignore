@@ -1,4 +1,5 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files
+# for more about ignoring files.
 
 # Compiled output
 /dist
@@ -39,8 +40,10 @@ pnpm-debug.log*
 !.vscode/mcp.json
 .history/*
 
-# Miscellaneous
+# Angular
 /.angular/cache
+
+# Miscellaneous
 .sass-cache/
 /connect.lock
 /coverage

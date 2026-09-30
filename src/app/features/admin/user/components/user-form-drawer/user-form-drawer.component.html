@@ -1,0 +1,384 @@
+<div
+  class="fixed inset-0 z-50"
+  role="dialog"
+  aria-modal="true"
+>
+
+  <!-- Overlay -->
+  <button
+    type="button"
+    class="absolute inset-0 h-full w-full bg-slate-900/40 backdrop-blur-[2px]"
+    aria-label="Cerrar"
+    (click)="onClose()"
+  ></button>
+
+  <!-- Drawer -->
+  <aside
+    class="absolute right-0 top-0 flex h-full w-full max-w-lg flex-col bg-white shadow-2xl"
+  >
+
+    <!-- Header -->
+    <div
+      class="flex items-start justify-between border-b border-slate-200 px-6 py-5"
+    >
+
+      <div>
+        <p
+          class="text-xs font-semibold uppercase tracking-wider text-sky-600"
+        >
+          Administración
+        </p>
+
+        <h2
+          class="mt-1 text-xl font-semibold text-slate-800"
+        >
+          {{ editing ? 'Editar usuario' : 'Nuevo usuario' }}
+        </h2>
+
+        <p class="mt-1 text-sm text-slate-500">
+          {{
+            editing
+              ? 'Modificá los datos del usuario.'
+              : 'Completá los datos para crear un nuevo usuario.'
+          }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+        aria-label="Cerrar"
+        (click)="onClose()"
+      >
+        <svg
+          class="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M6 18 18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto px-6 py-6">
+
+      <!-- Cuenta -->
+      <section>
+
+        <h3
+          class="text-sm font-semibold text-slate-800"
+        >
+          Cuenta
+        </h3>
+
+        <p class="mt-1 text-xs text-slate-500">
+          Datos utilizados para acceder al sistema.
+        </p>
+
+        <div class="mt-4 space-y-4">
+
+          <!-- Username -->
+          <div>
+            <label
+              for="username"
+              class="mb-1.5 block text-sm font-medium text-slate-700"
+            >
+              Usuario
+            </label>
+
+            <input
+              id="username"
+              type="text"
+              [ngModel]="username()"
+              (ngModelChange)="username.set($event)"
+              [disabled]="editing"
+              autocomplete="username"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+              placeholder="Ej. jperez"
+            />
+
+            @if (editing) {
+              <p class="mt-1 text-xs text-slate-400">
+                El nombre de usuario no puede modificarse.
+              </p>
+            }
+          </div>
+
+          <!-- Password -->
+          @if (!editing) {
+
+            <div>
+
+              <label
+                for="password"
+                class="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Contraseña
+              </label>
+
+              <input
+                id="password"
+                type="password"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event)"
+                autocomplete="new-password"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
+                placeholder="Contraseña inicial"
+              />
+
+              <p class="mt-1 text-xs text-slate-400">
+                El usuario podrá cambiarla posteriormente.
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      </section>
+
+      <!-- Separador -->
+      <div class="my-7 border-t border-slate-200"></div>
+
+      <!-- Datos personales -->
+      <section>
+
+        <h3
+          class="text-sm font-semibold text-slate-800"
+        >
+          Datos personales
+        </h3>
+
+        <p class="mt-1 text-xs text-slate-500">
+          Información básica del usuario.
+        </p>
+
+        <div class="mt-4 space-y-4">
+
+          <!-- Nombre -->
+          <div>
+
+            <label
+              for="name"
+              class="mb-1.5 block text-sm font-medium text-slate-700"
+            >
+              Nombre
+            </label>
+
+            <input
+              id="name"
+              type="text"
+              [ngModel]="name()"
+              (ngModelChange)="name.set($event)"
+              autocomplete="given-name"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
+              placeholder="Nombre"
+            />
+
+          </div>
+
+          <!-- Apellido -->
+          <div>
+
+            <label
+              for="lastName"
+              class="mb-1.5 block text-sm font-medium text-slate-700"
+            >
+              Apellido
+            </label>
+
+            <input
+              id="lastName"
+              type="text"
+              [ngModel]="lastName()"
+              (ngModelChange)="lastName.set($event)"
+              autocomplete="family-name"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
+              placeholder="Apellido"
+            />
+
+          </div>
+
+          <!-- Email -->
+          <div>
+
+            <label
+              for="email"
+              class="mb-1.5 block text-sm font-medium text-slate-700"
+            >
+              Email
+            </label>
+
+            <input
+              id="email"
+              type="email"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              autocomplete="email"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
+              placeholder="usuario@empresa.com"
+            />
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- Estado -->
+      @if (editing) {
+
+        <div class="my-7 border-t border-slate-200"></div>
+
+        <section>
+
+          <h3
+            class="text-sm font-semibold text-slate-800"
+          >
+            Estado
+          </h3>
+
+          <label
+            class="mt-4 flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 p-4 transition hover:bg-slate-50"
+          >
+
+            <div>
+              <p class="text-sm font-medium text-slate-700">
+                Usuario habilitado
+              </p>
+
+              <p class="mt-1 text-xs text-slate-500">
+                Los usuarios deshabilitados no pueden iniciar sesión.
+              </p>
+            </div>
+
+            <input
+              type="checkbox"
+              [ngModel]="enabled()"
+              (ngModelChange)="enabled.set($event)"
+              class="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+            />
+
+          </label>
+
+        </section>
+
+      }
+
+      <!-- Aplicaciones -->
+      <div class="my-7 border-t border-slate-200"></div>
+
+      <section>
+
+        <h3 class="text-sm font-semibold text-slate-800">
+          Aplicaciones y accesos
+        </h3>
+
+        <p class="mt-1 text-xs text-slate-500">
+          Seleccioná las aplicaciones y el rol que tendrá este usuario.
+        </p>
+
+        <div class="mt-4 space-y-3">
+
+          @for (application of applications(); track application.id) {
+
+            <div
+              class="rounded-lg border border-slate-200 p-4 transition"
+              [class.bg-slate-50]="hasApplication(application.id)"
+            >
+
+              <div class="flex items-center justify-between">
+
+                <div>
+                  <p class="text-sm font-medium text-slate-700">
+                    {{ application.name }}
+                  </p>
+
+                  <p class="mt-1 text-xs text-slate-400">
+                    {{ application.code }}
+                  </p>
+                </div>
+
+                <input
+                  type="checkbox"
+                  [checked]="hasApplication(application.id)"
+                  (change)="toggleApplication(application.id)"
+                  class="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                />
+
+              </div>
+
+              @if (hasApplication(application.id)) {
+
+                <div class="mt-3">
+
+                  <label
+                    class="mb-1.5 block text-xs font-medium text-slate-600"
+                  >
+                    Rol
+                  </label>
+
+                  <select
+                    [value]="getRoleId(application.id)"
+                    (change)="changeRole(application.id, $event)"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
+                  >
+
+                    @for (role of roles(); track role.id) {
+
+                      <option [value]="role.id">
+                        {{ role.name }}
+                      </option>
+
+                    }
+
+                  </select>
+
+                </div>
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+      </section>
+    </div>
+
+    <!-- Footer -->
+    <div
+      class="flex items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4"
+    >
+
+      <button
+        type="button"
+        class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+        (click)="onClose()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="rounded-lg bg-[#1e3a60] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#16304f] disabled:cursor-not-allowed disabled:opacity-50"
+        (click)="submit()"
+      >
+        {{ editing ? 'Guardar cambios' : 'Crear usuario' }}
+      </button>
+
+    </div>
+
+  </aside>
+
+</div>
