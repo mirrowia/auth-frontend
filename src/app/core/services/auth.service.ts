@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, tap, map, catchError, of } from 'rxjs';
 import { ConfigService } from './config.service';
 import { LoginRequest, LoginResponse, MeResponse, SessionResponse, TokenResponse } from '../models/auth.model';
+import { PasswordResetResponse } from '../../features/auth/models/password-recovery.model';
 
 @Injectable({
   providedIn: 'root'
@@ -13,14 +14,10 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly configService = inject(ConfigService);
   private readonly http = inject(HttpClient);
-
   private readonly USERNAME_KEY = 'username';
-
-  private readonly currentUser =
-    signal<MeResponse | null>(null);
-
+  private readonly currentUser = signal<MeResponse | null>(null);
   private get apiUrl(): string {
-    return this.configService.apiUrl;
+     return this.configService.apiUrl;
   }
 
   login(
@@ -59,12 +56,14 @@ export class AuthService {
       )
       .pipe(
         tap(user => {
+
           this.currentUser.set(user);
 
           localStorage.setItem(
             this.USERNAME_KEY,
             user.username
           );
+
         })
       );
   }
@@ -81,11 +80,13 @@ export class AuthService {
       )
       .pipe(
         tap(() => {
+
           this.currentUser.set(null);
 
           this.router.navigate([
             '/auth/login'
           ]);
+
         })
       );
   }
@@ -118,7 +119,9 @@ export class AuthService {
       catchError(err => {
 
         if (err.status === 401) {
+
           this.currentUser.set(null);
+
           return of(false);
         }
 
@@ -163,6 +166,40 @@ export class AuthService {
         `${this.apiUrl}/auth/select-application`,
         {
           applicationCode
+        },
+        {
+          withCredentials: true
+        }
+      );
+  }
+
+  requestPasswordReset(
+    email: string
+  ): Observable<PasswordResetResponse> {
+
+    return this.http
+      .post<PasswordResetResponse>(
+        `${this.apiUrl}/auth/password-reset/request`,
+        {
+          email
+        },
+        {
+          withCredentials: true
+        }
+      );
+  }
+
+  confirmPasswordReset(
+    token: string,
+    newPassword: string
+  ): Observable<PasswordResetResponse> {
+
+    return this.http
+      .post<PasswordResetResponse>(
+        `${this.apiUrl}/auth/password-reset/confirm`,
+        {
+          token,
+          newPassword
         },
         {
           withCredentials: true

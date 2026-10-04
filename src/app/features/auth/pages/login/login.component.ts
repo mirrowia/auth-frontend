@@ -98,7 +98,7 @@ export class LoginComponent implements OnInit {
   }
 
   forgotPassword(): void {
-    // TODO: implementar recuperación de contraseña
+    this.router.navigate(['/auth/password-recovery']);
   }
 
   goBack(): void {

@@ -5,6 +5,11 @@ import { firstValueFrom } from 'rxjs';
 export interface AppConfig {
   apiUrl: string;
   webUrl: string;
+  applications: {
+    PAGO_PROVEEDORES: string;
+    INTERBANKING: string;
+    AUTH: string;
+  };
 }
 
 @Injectable({
@@ -33,5 +38,11 @@ export class ConfigService {
 
   get webUrl(): string {
     return this.config?.webUrl || 'http://localhost:4200';
+  }
+
+  getApplicationUrl(applicationCode: string): string {
+    return this.config?.applications?.[
+      applicationCode as keyof AppConfig['applications']
+    ] || '';
   }
 }

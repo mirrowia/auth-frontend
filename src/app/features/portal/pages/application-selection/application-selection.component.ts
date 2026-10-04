@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { UserApplicationRole } from '../../../../core/models/user-application-role.model';
+import { ConfigService } from '../../../../core/services/config.service';
 
 @Component({
   selector: 'app-application-selection',
@@ -11,6 +12,7 @@ import { UserApplicationRole } from '../../../../core/models/user-application-ro
   templateUrl: './application-selection.component.html'
 })
 export class ApplicationSelectionComponent implements OnInit {
+  private readonly configService = inject(ConfigService);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -54,21 +56,37 @@ export class ApplicationSelectionComponent implements OnInit {
     this.selecting.set(true);
     this.error.set('');
 
-    this.authService.selectApplication(application.applicationCode).subscribe({
-      next: () => {
-        this.router.navigateByUrl(
-          this.getApplicationRoute(application.applicationCode)
-        );
-      },
-      error: err => {
-        console.error('Error seleccionando aplicación:', err);
-        this.selecting.set(false);
-        this.error.set(
-          err?.error?.message ||
-          'No se pudo seleccionar la aplicación.'
-        );
-      }
-    });
+    this.authService
+      .selectApplication(application.applicationCode)
+      .subscribe({
+        next: () => {
+          const applicationUrl =
+            this.getApplicationUrl(application.applicationCode);
+
+          if (!applicationUrl) {
+            this.selecting.set(false);
+            this.error.set(
+              'No se encontró la URL de la aplicación.'
+            );
+            return;
+          }
+
+          window.location.href = applicationUrl;
+        },
+        error: err => {
+          console.error(
+            'Error seleccionando aplicación:',
+            err
+          );
+
+          this.selecting.set(false);
+
+          this.error.set(
+            err?.error?.message ||
+            'No se pudo seleccionar la aplicación.'
+          );
+        }
+      });
   }
 
   logout(): void {
@@ -79,16 +97,7 @@ export class ApplicationSelectionComponent implements OnInit {
     });
   }
 
-  private getApplicationRoute(applicationCode: string): string {
-    switch (applicationCode) {
-      case 'PAGO_PROVEEDORES':
-        return '/pago-proveedores';
-      case 'INTERBANKING':
-        return '/interbanking';
-      case 'AUTH':
-        return '/admin/users';
-      default:
-        return '/';
-    }
+  private getApplicationUrl(applicationCode: string): string {
+    return this.configService.getApplicationUrl(applicationCode);
   }
 }

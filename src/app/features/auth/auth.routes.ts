@@ -10,8 +10,15 @@ export const routes: Routes = [
         .then(m => m.LoginComponent)
   },
   {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full'
+    path: 'password-recovery',
+    loadComponent: () =>
+      import('./pages/password-recovery/password-recovery.component')
+        .then(m => m.PasswordRecoveryComponent)
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./pages/reset-password/reset-password.component')
+        .then(m => m.ResetPasswordComponent)
   }
 ];
