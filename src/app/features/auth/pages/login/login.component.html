@@ -3,6 +3,7 @@
   <div
     class="w-full max-w-md p-8 bg-white shadow-xl rounded-xl border border-slate-200"
   >
+
     <!-- Branding / Header -->
     <div class="text-center mb-8">
 
@@ -76,22 +77,26 @@
 
       <!-- Error -->
       @if (error()) {
+
         <div class="p-3 bg-red-50 border-l-4 border-red-500 rounded text-red-700 text-sm">
           {{ error() }}
         </div>
+
       }
 
       <!-- Botón ingresar -->
       <button
         type="submit"
         [disabled]="loading()"
-        class="w-full bg-[#1e3a60] hover:bg-[#2bb3e5] disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold p-3 rounded-lg shadow-md transition-colors duration-200 mt-2"
+        class="w-full bg-[#1e3a60] hover:bg-[#2bb3e5] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold p-3 rounded-lg shadow-md transition-colors duration-200 mt-2"
       >
+
         @if (loading()) {
           Ingresando...
         } @else {
           Ingresar
         }
+
       </button>
 
       <!-- Restablecer contraseña -->
@@ -100,7 +105,7 @@
         <button
           type="button"
           (click)="forgotPassword()"
-          class="text-sm text-[#2bb3e5] hover:text-[#1e3a60] font-medium transition-colors"
+          class="cursor-pointer text-sm text-[#2bb3e5] hover:text-[#1e3a60] font-medium transition-colors"
         >
           Restablecer contraseña
         </button>
@@ -112,14 +117,16 @@
   </div>
 
   <!-- Firma -->
-
   <div
     class="absolute bottom-4 right-5 text-[11px] text-slate-400 tracking-wide"
   >
+
     Powered by
+
     <span class="font-semibold text-[#1e3a60]">
       MW
     </span>
+
   </div>
 
 </div>

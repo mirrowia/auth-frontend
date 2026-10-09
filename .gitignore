@@ -21,6 +21,7 @@ pnpm-debug.log*
 # Environment configuration
 /public/config.json
 /public/config.prod.json
+/public/config.dev.json
 
 # IDEs and editors
 .idea/

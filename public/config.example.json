@@ -1,4 +1,8 @@
 {
-  "apiUrl": "url:port/api",
-  "webUrl": "url"
+  "apiUrl": "",
+  "webUrl": "",
+  "applications": {
+    "PAGO_PROVEEDORES": "",
+    "AUTH": ""
+  }
 }

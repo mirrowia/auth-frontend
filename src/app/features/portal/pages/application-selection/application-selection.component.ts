@@ -18,7 +18,6 @@ export class ApplicationSelectionComponent implements OnInit {
 
   applications = signal<UserApplicationRole[]>([]);
   loading = signal(true);
-  selecting = signal(false);
   error = signal('');
 
   ngOnInit(): void {
@@ -33,7 +32,7 @@ export class ApplicationSelectionComponent implements OnInit {
       next: user => {
         const applications = user.applications.filter(application =>
           application.applicationCode !== 'AUTH' ||
-          application.roleName === 'ADMIN'
+          application.roleName === 'SUPERADMIN'
         );
 
         this.applications.set(applications);
@@ -49,44 +48,36 @@ export class ApplicationSelectionComponent implements OnInit {
   }
 
   selectApplication(application: UserApplicationRole): void {
-    if (this.selecting()) {
-      return;
-    }
+  this.error.set('');
 
-    this.selecting.set(true);
-    this.error.set('');
+  this.authService
+    .selectApplication(application.applicationCode)
+    .subscribe({
+      next: () => {
+        const applicationUrl =
+          this.getApplicationUrl(application.applicationCode);
 
-    this.authService
-      .selectApplication(application.applicationCode)
-      .subscribe({
-        next: () => {
-          const applicationUrl =
-            this.getApplicationUrl(application.applicationCode);
-
-          if (!applicationUrl) {
-            this.selecting.set(false);
-            this.error.set(
-              'No se encontró la URL de la aplicación.'
-            );
-            return;
-          }
-
-          window.location.href = applicationUrl;
-        },
-        error: err => {
-          console.error(
-            'Error seleccionando aplicación:',
-            err
-          );
-
-          this.selecting.set(false);
-
+        if (!applicationUrl) {
           this.error.set(
-            err?.error?.message ||
-            'No se pudo seleccionar la aplicación.'
+            'No se encontró la URL de la aplicación.'
           );
+          return;
         }
-      });
+
+        window.location.href = applicationUrl;
+      },
+      error: err => {
+        console.error(
+          'Error seleccionando aplicación:',
+          err
+        );
+
+        this.error.set(
+          err?.error?.message ||
+          'No se pudo seleccionar la aplicación.'
+        );
+      }
+    });
   }
 
   logout(): void {

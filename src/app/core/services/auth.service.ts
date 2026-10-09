@@ -157,6 +157,28 @@ export class AuthService {
     );
   }
 
+  hasRoleForApplication(
+    applicationCode: string,
+    requiredRole: string
+  ): boolean {
+    const user = this.currentUser();
+
+    if (!user) {
+      return false;
+    }
+
+    const cleanRequiredRole = requiredRole.replace(/^ROLE_/, '');
+
+    return user.applications.some(application => {
+      const cleanRole = application.roleName.replace(/^ROLE_/, '');
+
+      return (
+        application.applicationCode === applicationCode &&
+        cleanRole === cleanRequiredRole
+      );
+    });
+  }
+
   selectApplication(
     applicationCode: string
   ): Observable<void> {
