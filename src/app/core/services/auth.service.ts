@@ -228,4 +228,17 @@ export class AuthService {
         }
       );
   }
+
+  changeUserPassword(
+    userId: number,
+    newPassword: string
+  ): Observable<TokenResponse> {
+    return this.http.patch<TokenResponse>(
+      `${this.apiUrl}/auth/users/${userId}/password`,
+      { newPassword },
+      {
+        withCredentials: true
+      }
+    );
+  }
 }

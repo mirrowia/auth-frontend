@@ -9,6 +9,8 @@ import { User, UserUpdateRequest } from '../../../../../core/models/user.model';
 import { UserService } from '../../../../../core/services/user.service';
 import { Router } from '@angular/router';
 import { switchMap } from 'rxjs';
+import { AuthService } from '../../../../../core/services/auth.service';
+import { UserPasswordDrawerComponent, ChangePasswordEvent } from '../../components/user-password-drawer/user-password-drawer.component';
 
 @Component({
   selector: 'app-users-page',
@@ -17,12 +19,14 @@ import { switchMap } from 'rxjs';
     CommonModule,
     FormsModule,
     UserTableComponent,
-    UserFormDrawerComponent
-  ],
+    UserFormDrawerComponent,
+    UserPasswordDrawerComponent
+],
   templateUrl: './users-page.component.html'
 })
 export class UsersPageComponent implements OnInit {
   private readonly userService = inject(UserService);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
   users = signal<User[]>([]);
@@ -33,6 +37,13 @@ export class UsersPageComponent implements OnInit {
   drawerOpen = signal(false);
   editingUser = signal<User | null>(null);
   saving = signal(false);
+  currentUserId = signal<number | string | null>(null);
+  passwordDrawerOpen = signal(false);
+  passwordUser = signal<User | null>(null);
+
+  currentUsername = computed(() =>
+    this.authService.getUsername()
+  );
 
   filteredUsers = computed(() => {
     const search = this.search().trim().toLowerCase();
@@ -96,6 +107,7 @@ export class UsersPageComponent implements OnInit {
     this.drawerOpen.set(false);
     this.editingUser.set(null);
     this.saving.set(false);
+    this.loadUsers();
   }
 
   saveUser(event: UserFormSaveEvent): void {
@@ -133,7 +145,7 @@ export class UsersPageComponent implements OnInit {
     const request = event.data as UserUpdateRequest;
     const userId = event.id!;
 
-    this.userService.updateUsuario(userId, request).pipe(
+    this.userService.updateUser(userId, request).pipe(
       switchMap(() =>
         this.userService.updateUserApplications(
           userId,
@@ -166,7 +178,7 @@ export class UsersPageComponent implements OnInit {
     };
 
     this.userService
-      .updateUsuario(user.id, request)
+      .updateUser(user.id, request)
       .subscribe({
         next: () => {
           this.loadUsers();
@@ -178,6 +190,37 @@ export class UsersPageComponent implements OnInit {
           );
         }
       });
+  }
+
+  changeUserPassword(user: User): void {
+    this.passwordUser.set(user);
+    this.passwordDrawerOpen.set(true);
+  }
+
+  saveUserPassword(event: ChangePasswordEvent): void {
+    this.error.set('');
+
+    this.authService.changeUserPassword(
+      event.userId,
+      event.newPassword
+    ).subscribe({
+      next: response => {
+        this.closePasswordDrawer();
+      },
+      error: err => {
+        console.error('Error cambiando la contraseña:', err);
+
+        this.error.set(
+          err?.error?.message ||
+          'No se pudo actualizar la contraseña del usuario.'
+        );
+      }
+    });
+  }
+
+  closePasswordDrawer(): void {
+    this.passwordDrawerOpen.set(false);
+    this.passwordUser.set(null);
   }
 
   goBack(): void {

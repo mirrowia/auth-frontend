@@ -1,42 +1,31 @@
-<div class="min-h-screen flex items-center justify-center bg-[#f0f4f8] relative">
-
-  <div
-    class="w-full max-w-md p-8 bg-white shadow-xl rounded-xl border border-slate-200"
-  >
+<div class="min-h-screen relative flex items-center justify-center bg-[#f0f4f8] px-6 py-10">
+  <div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-xl">
 
     <!-- Branding / Header -->
-    <div class="text-center mb-8">
-
-      <div class="flex items-center justify-center gap-2 mb-2">
-
-        <span class="text-3xl text-[#2bb3e5] leading-none">
+    <div class="mb-8 text-center">
+      <div class="mb-2 flex items-center justify-center gap-2">
+        <span class="text-3xl leading-none text-[#2bb3e5]">
           ❖
         </span>
 
         <span class="text-2xl font-bold text-[#1e3a60]">
           Estudio Bissio
         </span>
-
       </div>
 
-      <p class="text-xs text-slate-500 tracking-wider uppercase font-medium">
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">
         Acceso a sistema de aplicativos
       </p>
-
     </div>
 
     <!-- Formulario -->
-    <form
-      (ngSubmit)="login()"
-      class="space-y-5"
-    >
+    <form (ngSubmit)="login()" class="space-y-5">
 
       <!-- Usuario -->
       <div>
-
         <label
           for="username"
-          class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider"
+          class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600"
         >
           Usuario
         </label>
@@ -48,17 +37,15 @@
           name="username"
           placeholder="Ingrese su usuario"
           autocomplete="username"
-          class="w-full p-3 border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 bg-white focus:outline-none focus:ring-2 focus:ring-[#2bb3e5] focus:border-transparent transition-all"
+          class="w-full rounded-lg border border-slate-300 bg-white p-3 text-slate-800 placeholder-slate-400 transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#2bb3e5]"
         />
-
       </div>
 
       <!-- Contraseña -->
       <div>
-
         <label
           for="password"
-          class="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider"
+          class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600"
         >
           Contraseña
         </label>
@@ -70,63 +57,47 @@
           name="password"
           placeholder="••••••••"
           autocomplete="current-password"
-          class="w-full p-3 border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 bg-white focus:outline-none focus:ring-2 focus:ring-[#2bb3e5] focus:border-transparent transition-all"
+          class="w-full rounded-lg border border-slate-300 bg-white p-3 text-slate-800 placeholder-slate-400 transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#2bb3e5]"
         />
-
       </div>
 
       <!-- Error -->
       @if (error()) {
-
-        <div class="p-3 bg-red-50 border-l-4 border-red-500 rounded text-red-700 text-sm">
+        <div class="rounded border-l-4 border-red-500 bg-red-50 p-3 text-sm text-red-700">
           {{ error() }}
         </div>
-
       }
 
       <!-- Botón ingresar -->
       <button
         type="submit"
         [disabled]="loading()"
-        class="w-full bg-[#1e3a60] hover:bg-[#2bb3e5] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold p-3 rounded-lg shadow-md transition-colors duration-200 mt-2"
+        class="mt-2 w-full cursor-pointer rounded-lg bg-[#1e3a60] p-3 font-semibold text-white shadow-md transition-colors duration-200 hover:bg-[#2bb3e5] disabled:cursor-not-allowed disabled:opacity-60"
       >
-
         @if (loading()) {
           Ingresando...
         } @else {
           Ingresar
         }
-
       </button>
 
       <!-- Restablecer contraseña -->
-      <div class="text-center pt-1">
-
+      <div class="pt-1 text-center">
         <button
           type="button"
           (click)="forgotPassword()"
-          class="cursor-pointer text-sm text-[#2bb3e5] hover:text-[#1e3a60] font-medium transition-colors"
+          class="cursor-pointer text-sm font-medium text-[#2bb3e5] transition-colors hover:text-[#1e3a60]"
         >
           Restablecer contraseña
         </button>
-
       </div>
 
     </form>
-
   </div>
 
   <!-- Firma -->
-  <div
-    class="absolute bottom-4 right-5 text-[11px] text-slate-400 tracking-wide"
-  >
-
+  <div class="absolute bottom-4 right-5 text-[11px] tracking-wide text-slate-400">
     Powered by
-
-    <span class="font-semibold text-[#1e3a60]">
-      MW
-    </span>
-
+    <span class="font-semibold text-[#1e3a60]">MW</span>
   </div>
-
 </div>

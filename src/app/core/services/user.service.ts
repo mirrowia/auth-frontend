@@ -55,7 +55,7 @@ export class UserService {
   /**
    * Actualizar usuario.
    */
-  updateUsuario(
+  updateUser(
     id: number,
     request: UserUpdateRequest
   ): Observable<void> {
@@ -68,7 +68,7 @@ export class UserService {
   /**
    * Eliminar usuario por ID.
    */
-  deleteUsuario(
+  deleteUser(
     id: number
   ): Observable<void> {
     return this.http.delete<void>(

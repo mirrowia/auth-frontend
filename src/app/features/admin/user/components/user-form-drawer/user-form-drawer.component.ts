@@ -7,6 +7,7 @@ import { Role } from '../../../../../core/models/role.model';
 import { UserApplicationAccessRequest, UserApplicationRole } from '../../../../../core/models/user-application-role.model';
 import { UserUpdateRequest, User } from '../../../../../core/models/user.model';
 import { UserService } from '../../../../../core/services/user.service';
+import { AuthService } from '../../../../../core/services/auth.service';
 
 export interface UserFormSaveEvent {
   mode: 'create' | 'edit';
@@ -24,6 +25,7 @@ export interface UserFormSaveEvent {
 export class UserFormDrawerComponent implements OnInit {
 
   private readonly userService = inject(UserService);
+  private readonly authService = inject(AuthService);
 
   user = input<User | null>(null);
 
@@ -78,6 +80,15 @@ export class UserFormDrawerComponent implements OnInit {
 
   get editing(): boolean {
     return this.user() !== null;
+  }
+
+  isCurrentUser(): boolean {
+    const user = this.user();
+    const currentUsername = this.authService.getUsername();
+
+    return !!user &&
+      !!currentUsername &&
+      user.username === currentUsername;
   }
 
   hasApplication(applicationId: number): boolean {
@@ -168,6 +179,32 @@ export class UserFormDrawerComponent implements OnInit {
       error: error => {
         console.error('Error obteniendo accesos del usuario:', error);
         this.loadingUserApplications.set(false);
+      }
+    });
+  }
+
+  deleteUser(): void {
+    const user = this.user();
+
+    if (!user) {
+      return;
+    }
+
+    const confirmed = confirm(
+      `¿Estás seguro de que querés eliminar al usuario "${user.username}"?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.userService.deleteUser(user.id).subscribe({
+      next: () => {
+        this.onClose();
+      },
+      error: (error) => {
+        console.error('Error eliminando usuario:', error);
+        alert('No se pudo eliminar el usuario.');
       }
     });
   }

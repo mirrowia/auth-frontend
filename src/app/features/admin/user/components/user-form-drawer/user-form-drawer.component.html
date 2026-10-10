@@ -234,8 +234,74 @@
 
       </section>
 
+      
+      <!-- Aplicaciones y accesos -->
+      <div class="my-7 border-t border-slate-200"></div>
+
+      <section>
+        <h3 class="text-sm font-semibold text-slate-800">
+          Aplicaciones y accesos
+        </h3>
+
+        <p class="mt-1 text-xs text-slate-500">
+          Seleccioná las aplicaciones y el rol que tendrá este usuario.
+        </p>
+
+        <div class="mt-4 space-y-3">
+          @for (application of applications(); track application.id) {
+            @if (!(isCurrentUser() && application.code === 'AUTH')) {
+              <div
+                class="rounded-lg border border-slate-200 p-4 transition"
+                [class.bg-slate-50]="hasApplication(application.id)"
+              >
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-medium text-slate-700">
+                      {{ application.name }}
+                    </p>
+
+                    <p class="mt-1 text-xs text-slate-400">
+                      {{ application.code }}
+                    </p>
+                  </div>
+
+                  <input
+                    type="checkbox"
+                    [checked]="hasApplication(application.id)"
+                    (change)="toggleApplication(application.id)"
+                    class="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                  />
+                </div>
+
+                @if (hasApplication(application.id)) {
+                  <div class="mt-3">
+                    <label
+                      class="mb-1.5 block text-xs font-medium text-slate-600"
+                    >
+                      Rol
+                    </label>
+
+                    <select
+                      [value]="getRoleId(application.id)"
+                      (change)="changeRole(application.id, $event)"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
+                    >
+                      @for (role of roles(); track role.id) {
+                        <option [value]="role.id">
+                          {{ role.name }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                }
+              </div>
+            }
+          }
+        </div>
+      </section>
+
       <!-- Estado -->
-      @if (editing) {
+      @if (editing && !isCurrentUser()) {
 
         <div class="my-7 border-t border-slate-200"></div>
 
@@ -273,88 +339,55 @@
         </section>
 
       }
-
-      <!-- Aplicaciones -->
+      
+    <!-- Eliminar usuario -->
+    @if (editing && !isCurrentUser()) {
       <div class="my-7 border-t border-slate-200"></div>
 
-      <section>
-
+      <section class="pb-2">
         <h3 class="text-sm font-semibold text-slate-800">
-          Aplicaciones y accesos
+          Eliminación de usuario
         </h3>
 
         <p class="mt-1 text-xs text-slate-500">
-          Seleccioná las aplicaciones y el rol que tendrá este usuario.
+          Esta acción no se puede deshacer.
         </p>
 
-        <div class="mt-4 space-y-3">
+        <div
+          class="mt-4 flex items-center justify-between gap-4 rounded-lg border border-slate-200 p-4 transition hover:bg-slate-50"
+        >
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-slate-700">
+              Eliminar usuario
+            </p>
 
-          @for (application of applications(); track application.id) {
+            <p class="mt-1 text-sm text-slate-500">
+              Cuenta:
+              <strong class="font-semibold text-slate-800">
+                {{ username() }}
+              </strong>
+            </p>
 
-            <div
-              class="rounded-lg border border-slate-200 p-4 transition"
-              [class.bg-slate-50]="hasApplication(application.id)"
-            >
+            <p class="mt-1 text-sm text-slate-500">
+              Nombre:
+              <strong class="font-semibold text-slate-800">
+                {{ name() }} {{ lastName() }}
+              </strong>
+            </p>
+          </div>
 
-              <div class="flex items-center justify-between">
-
-                <div>
-                  <p class="text-sm font-medium text-slate-700">
-                    {{ application.name }}
-                  </p>
-
-                  <p class="mt-1 text-xs text-slate-400">
-                    {{ application.code }}
-                  </p>
-                </div>
-
-                <input
-                  type="checkbox"
-                  [checked]="hasApplication(application.id)"
-                  (change)="toggleApplication(application.id)"
-                  class="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
-                />
-
-              </div>
-
-              @if (hasApplication(application.id)) {
-
-                <div class="mt-3">
-
-                  <label
-                    class="mb-1.5 block text-xs font-medium text-slate-600"
-                  >
-                    Rol
-                  </label>
-
-                  <select
-                    [value]="getRoleId(application.id)"
-                    (change)="changeRole(application.id, $event)"
-                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
-                  >
-
-                    @for (role of roles(); track role.id) {
-
-                      <option [value]="role.id">
-                        {{ role.name }}
-                      </option>
-
-                    }
-
-                  </select>
-
-                </div>
-
-              }
-
-            </div>
-
-          }
-
+          <button
+            type="button"
+            class="shrink-0 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-red-600 transition hover:border-red-300 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-slate-200"
+            (click)="deleteUser()"
+          >
+            Eliminar
+          </button>
         </div>
-
       </section>
+    }
     </div>
+
 
     <!-- Footer -->
     <div
