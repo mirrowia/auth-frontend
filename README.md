@@ -249,6 +249,6 @@ Ambos proyectos trabajan conjuntamente para proporcionar autenticación, gestió
 
 ## 👤 Autor
 
-**Andres** – Estudiante de Ingeniería en Sistemas – UTN Campana
+**Andres Isella** – Estudiante de Ingeniería en Sistemas – UTN Campana
 
 Buenos Aires, Argentina
