@@ -117,11 +117,7 @@ export class UserFormDrawerComponent implements OnInit {
     this.selectedApplications.set(selected);
   }
 
-  changeRole(applicationId: number, event: Event): void {
-    const roleId = Number(
-      (event.target as HTMLSelectElement).value
-    );
-
+  changeRole(applicationId: number, roleId: number): void {
     const selected = new Map(this.selectedApplications());
 
     selected.set(applicationId, roleId);
