@@ -73,7 +73,7 @@ jobs:
 
       - name: Deploy frontend
         run: |
-          sudo /usr/local/sbin/deploy-auth-frontend \
+          sudo /bin/bash /usr/local/sbin/deploy-auth-frontend \
             "${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}"
 
       - name: Logout from GHCR
