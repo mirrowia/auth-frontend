@@ -12,7 +12,8 @@ permissions:
 
 jobs:
   build-and-push:
-    runs-on: [self-hosted, linux, x64]
+    name: Build and publish
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
@@ -20,10 +21,13 @@ jobs:
 
       - name: Set image name
         id: image
+        shell: bash
         run: |
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          IMAGE="ghcr.io/estudio-bissio/auth-frontend"
+          TAG="sha-${GITHUB_SHA}"
+
           echo "name=$IMAGE" >> "$GITHUB_OUTPUT"
-          echo "tag=sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Login to GHCR
         run: |
@@ -36,12 +40,42 @@ jobs:
           docker build \
             -f Dockerfile \
             -t "${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}" \
+            -t "${{ steps.image.outputs.name }}:latest" \
             .
 
-      - name: Push Docker image
+      - name: Push Docker images
         run: |
           docker push "${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}"
+          docker push "${{ steps.image.outputs.name }}:latest"
 
       - name: Logout from GHCR
         if: always()
         run: docker logout ghcr.io
+
+  deploy:
+    name: Deploy to Viper
+    needs: build-and-push
+    runs-on: [self-hosted, linux, x64, viper-deploy]
+
+    steps:
+      - name: Set image
+        id: image
+        shell: bash
+        run: |
+          echo "name=ghcr.io/estudio-bissio/auth-frontend" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Login to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo docker login ghcr.io \
+            -u "${{ github.actor }}" \
+            --password-stdin
+
+      - name: Deploy frontend
+        run: |
+          sudo /usr/local/sbin/deploy-auth-frontend \
+            "${{ steps.image.outputs.name }}:${{ steps.image.outputs.tag }}"
+
+      - name: Logout from GHCR
+        if: always()
+        run: sudo docker logout ghcr.io
