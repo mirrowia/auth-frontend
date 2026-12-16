@@ -1,0 +1,8 @@
+{
+  "apiUrl": "${API_URL}",
+  "webUrl": "${WEB_URL}",
+  "applications": {
+    "PAGO_PROVEEDORES": "${PAGO_PROVEEDORES_URL}",
+    "AUTH": "${AUTH_URL}"
+  }
+}

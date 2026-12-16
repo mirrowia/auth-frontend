@@ -1,0 +1,171 @@
+<main class="relative min-h-screen bg-(--color-background) p-6 md:p-8">
+  <div class="mx-auto w-full space-y-6">
+    <!-- Header -->
+    <section class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <!-- Título -->
+      <div>
+        <h1 class="text-3xl font-bold text-(--color-text)">Aplicaciones</h1>
+
+        <p class="mt-2 text-(--color-text-muted)">Seleccione una aplicación para continuar.</p>
+      </div>
+
+      <!-- Acciones -->
+      <div class="flex items-center justify-end">
+        <button
+          type="button"
+          (click)="logout()"
+          class="cursor-pointer rounded-lg border border-(--color-border) bg-(--color-surface) px-4 py-2 text-sm font-medium text-(--color-text-muted) transition-colors hover:border-(--color-primary) hover:text-(--color-primary)"
+        >
+          Cerrar sesión
+        </button>
+      </div>
+    </section>
+
+    @if (loading()) {
+      <!-- Loading -->
+      <div class="flex justify-center py-20">
+        <div
+          class="h-10 w-10 animate-spin rounded-full border-4 border-(--color-border) border-t-(--color-primary)"
+        ></div>
+      </div>
+    } @else if (error()) {
+      <!-- Error -->
+      <div class="mx-auto max-w-xl">
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {{ error() }}
+        </div>
+      </div>
+    } @else {
+      @if (applications().length === 0) {
+        <!-- Sin aplicaciones -->
+        <div class="flex flex-col items-center justify-center py-20 text-center">
+          <div
+            class="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-(--color-background) text-(--color-text-muted)"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.7"
+              stroke="currentColor"
+              class="h-10 w-10"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4.5 4.5h5v5h-5v-5ZM14.5 4.5h5v5h-5v-5ZM4.5 14.5h5v5h-5v-5ZM14.5 14.5h5v5h-5v-5Z"
+              />
+            </svg>
+          </div>
+
+          <h2 class="text-lg font-semibold text-(--color-text)">
+            No se encontraron aplicaciones asignadas a tu usuario
+          </h2>
+
+          <p class="mt-2 text-sm text-(--color-text-muted)">
+            Contactá al administrador si necesitás acceso a una aplicación.
+          </p>
+        </div>
+      } @else {
+        <!-- Aplicaciones -->
+        <div class="flex flex-wrap justify-center gap-6">
+          @for (application of applications(); track application.applicationId) {
+            <button
+              type="button"
+              (click)="selectApplication(application)"
+              class="group relative flex h-60 w-full max-w-[320px] flex-shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-(--color-border) bg-(--color-surface) p-8 text-center shadow-md transition-all duration-200 hover:-translate-y-1 hover:border-(--color-primary) hover:shadow-xl"
+            >
+              <!-- Icono -->
+              <div
+                class="mb-6 flex h-20 w-20 items-center justify-center rounded-xl bg-(--color-background) text-(--color-primary) transition-all duration-200 group-hover:scale-105 group-hover:bg-(--color-primary) group-hover:text-white"
+              >
+                @switch (application.applicationCode) {
+                  @case ('PAGO_PROVEEDORES') {
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.7"
+                      stroke="currentColor"
+                      class="h-10 w-10"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M8.25 3.75h5.379c.398 0 .779.158 1.061.439l3.121 3.121c.281.282.439.663.439 1.061v10.879a1.5 1.5 0 0 1-1.5 1.5h-8.5a1.5 1.5 0 0 1-1.5-1.5v-14a1.5 1.5 0 0 1 1.5-1.5Z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M13.5 3.75v4.5h4.5M9 12h6M9 15.5h6"
+                      />
+                    </svg>
+                  }
+
+                  @case ('AUTH') {
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.7"
+                      stroke="currentColor"
+                      class="h-10 w-10"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 3 5.25 6v5.25c0 4.5 2.7 7.95 6.75 9.75 4.05-1.8 6.75-5.25 6.75-9.75V6L12 3ZM9.75 12l1.5 1.5 3-3"
+                      />
+                    </svg>
+                  }
+
+                  @default {
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.7"
+                      stroke="currentColor"
+                      class="h-10 w-10"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M4.5 6.75A2.25 2.25 0 0 1 6.75 4.5h10.5a2.25 2.25 0 0 1 2.25 2.25v10.5a2.25 2.25 0 0 1-2.25 2.25H6.75a2.25 2.25 0 0 1-2.25-2.25V6.75Z"
+                      />
+                    </svg>
+                  }
+                }
+              </div>
+
+              <!-- Nombre -->
+              <span
+                class="text-xl font-semibold text-(--color-text) transition-colors duration-200 group-hover:text-(--color-primary)"
+              >
+                @switch (application.applicationCode) {
+                  @case ('AUTH') {
+                    Administración de usuarios
+                  }
+
+                  @case ('PAGO_PROVEEDORES') {
+                    Pago de Proveedores
+                  }
+
+                  @default {
+                    {{ application.applicationName }}
+                  }
+                }
+              </span>
+            </button>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Firma -->
+  <div class="absolute bottom-4 right-5 text-[11px] tracking-wide text-(--color-text-muted)">
+    Powered by
+    <span class="font-bold text-(--color-secondary)">MW</span>
+  </div>
+</main>

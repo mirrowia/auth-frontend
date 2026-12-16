@@ -1,0 +1,149 @@
+<main class="min-h-screen bg-(--color-background) p-6 md:p-8">
+  <!-- Volver -->
+  <button
+    type="button"
+    (click)="goBack()"
+    class="mb-4 inline-flex items-center gap-2 text-sm font-medium text-(--color-text-muted) transition-colors hover:cursor-pointer hover:text-(--color-primary)"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke-width="1.8"
+      stroke="currentColor"
+      class="h-5 w-5"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+    </svg>
+    Volver
+  </button>
+
+  <div class="mx-auto w-full space-y-6">
+    <!-- Header -->
+    <section class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-(--color-text)">Administración de usuarios</h1>
+        <p class="mt-2 text-(--color-text-muted)">Gestioná los usuarios y sus accesos.</p>
+      </div>
+
+      <!-- Acciones -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:justify-end">
+        <button
+          type="button"
+          (click)="newUser()"
+          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-(--color-primary) px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--color-primary-hover)]"
+        >
+          <span class="text-lg leading-none">+</span>
+          Nuevo usuario
+        </button>
+      </div>
+    </section>
+
+    <!-- Filtros -->
+    <section class="rounded-xl border border-(--color-border) bg-(--color-surface) p-4 shadow-sm">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center">
+        <!-- Búsqueda -->
+        <div class="relative flex-1">
+          <span
+            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-(--color-text-muted)"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.8"
+              stroke="currentColor"
+              class="h-5 w-5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="m21 21-4.35-4.35 m1.35-5.4 a6.75 6.75 0 1 1-13.5 0 6.75 6.75 0 0 1 13.5 0Z"
+              />
+            </svg>
+          </span>
+
+          <input
+            type="text"
+            placeholder="Buscar usuario, nombre o email..."
+            [ngModel]="search()"
+            (ngModelChange)="search.set($event)"
+            class="w-full rounded-lg border border-(--color-border) bg-white py-2.5 pl-10 pr-4 text-sm text-(--color-text) outline-none transition placeholder:text-gray-400 focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+          />
+        </div>
+
+        <!-- Filtro de estado -->
+        <select
+          [ngModel]="statusFilter()"
+          (ngModelChange)="statusFilter.set($event)"
+          class="cursor-pointer rounded-lg border border-(--color-border) bg-white px-4 py-2.5 text-sm text-(--color-text) outline-none focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+        >
+          <option value="ALL">Todos los estados</option>
+          <option value="ACTIVE">Activos</option>
+          <option value="INACTIVE">Inactivos</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    @if (loading()) {
+      <section
+        class="overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface) shadow-sm"
+      >
+        <div class="flex flex-col items-center justify-center px-6 py-16">
+          <div
+            class="h-8 w-8 animate-spin rounded-full border-4 border-(--color-border) border-t-(--color-primary)"
+          ></div>
+          <p class="mt-4 text-sm text-(--color-text-muted)">Cargando usuarios...</p>
+        </div>
+      </section>
+    } @else if (error()) {
+      <!-- Error -->
+      <div
+        class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+      >
+        <svg
+          class="mt-0.5 h-5 w-5 shrink-0 text-red-500"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+          />
+        </svg>
+        <span>{{ error() }}</span>
+      </div>
+    } @else {
+      <!-- Tabla -->
+      <app-user-table
+        [users]="filteredUsers()"
+        [currentUsername]="currentUsername()"
+        (edit)="editUser($event)"
+        (toggleStatus)="toggleUser($event)"
+        (changePassword)="changeUserPassword($event)"
+      />
+    }
+  </div>
+
+  <!-- Drawer -->
+  @if (drawerOpen()) {
+    <app-user-form-drawer
+      [user]="editingUser()"
+      (close)="closeDrawer()"
+      (save)="saveUser($event)"
+    />
+  }
+
+  <!-- Drawer de cambio de contraseña -->
+  @if (passwordDrawerOpen() && passwordUser(); as user) {
+    <app-user-password-drawer
+      [user]="user"
+      (close)="closePasswordDrawer()"
+      (save)="saveUserPassword($event)"
+    />
+  }
+</main>

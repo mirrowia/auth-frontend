@@ -1,0 +1,332 @@
+<div class="fixed inset-0 z-50" role="dialog" aria-modal="true">
+  <!-- Overlay -->
+  <button
+    type="button"
+    class="absolute inset-0 h-full w-full cursor-pointer bg-black/40 backdrop-blur-[2px]"
+    aria-label="Cerrar"
+    (click)="onClose()"
+  ></button>
+
+  <!-- Drawer -->
+  <aside
+    class="absolute right-0 top-0 flex h-full w-full max-w-lg flex-col bg-(--color-surface) shadow-2xl"
+  >
+    <!-- Header -->
+    <div class="flex items-start justify-between border-b border-(--color-border) px-6 py-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-(--color-primary)">
+          Administración
+        </p>
+
+        <h2 class="mt-1 text-xl font-semibold text-(--color-text)">
+          {{ editing ? 'Editar usuario' : 'Nuevo usuario' }}
+        </h2>
+
+        <p class="mt-1 text-sm text-(--color-text-muted)">
+          {{
+            editing
+              ? 'Modificá los datos del usuario.'
+              : 'Completá los datos para crear un nuevo usuario.'
+          }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="cursor-pointer rounded-lg p-2 text-(--color-text-muted) transition hover:bg-gray-100 hover:text-(--color-text)"
+        aria-label="Cerrar"
+        (click)="onClose()"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto px-6 py-6">
+      <!-- Cuenta -->
+      <section>
+        <h3 class="text-sm font-semibold text-(--color-text)">Cuenta</h3>
+
+        <p class="mt-1 text-xs text-(--color-text-muted)">
+          Datos utilizados para acceder al sistema.
+        </p>
+
+        <div class="mt-4 space-y-4">
+          <!-- Username -->
+          <div>
+            <label for="username" class="mb-1.5 block text-sm font-medium text-(--color-text)">
+              Usuario
+            </label>
+
+            <input
+              id="username"
+              type="text"
+              [ngModel]="username()"
+              (ngModelChange)="username.set($event)"
+              [disabled]="editing"
+              autocomplete="username"
+              class="w-full rounded-lg border border-(--color-border) px-3 py-2.5 text-sm text-(--color-text) outline-none transition placeholder:text-gray-400 focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500"
+              placeholder="Ej. jperez"
+            />
+
+            @if (editing) {
+              <p class="mt-1 text-xs text-(--color-text-muted)">
+                El nombre de usuario no puede modificarse.
+              </p>
+            }
+          </div>
+
+          <!-- Password -->
+          @if (!editing) {
+            <div>
+              <label for="password" class="mb-1.5 block text-sm font-medium text-(--color-text)">
+                Contraseña
+              </label>
+
+              <input
+                id="password"
+                type="password"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event)"
+                autocomplete="new-password"
+                class="w-full rounded-lg border border-(--color-border) px-3 py-2.5 text-sm text-(--color-text) outline-none transition placeholder:text-gray-400 focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+                placeholder="Contraseña inicial"
+              />
+
+              <p class="mt-1 text-xs text-(--color-text-muted)">
+                El usuario podrá cambiarla posteriormente.
+              </p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Separador -->
+      <div class="my-7 border-t border-(--color-border)"></div>
+
+      <!-- Datos personales -->
+      <section>
+        <h3 class="text-sm font-semibold text-(--color-text)">Datos personales</h3>
+
+        <p class="mt-1 text-xs text-(--color-text-muted)">Información básica del usuario.</p>
+
+        <div class="mt-4 space-y-4">
+          <!-- Nombre -->
+          <div>
+            <label for="name" class="mb-1.5 block text-sm font-medium text-(--color-text)">
+              Nombre
+            </label>
+
+            <input
+              id="name"
+              type="text"
+              [ngModel]="name()"
+              (ngModelChange)="name.set($event)"
+              autocomplete="given-name"
+              class="w-full rounded-lg border border-(--color-border) px-3 py-2.5 text-sm text-(--color-text) outline-none transition placeholder:text-gray-400 focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+              placeholder="Nombre"
+            />
+          </div>
+
+          <!-- Apellido -->
+          <div>
+            <label for="lastName" class="mb-1.5 block text-sm font-medium text-(--color-text)">
+              Apellido
+            </label>
+
+            <input
+              id="lastName"
+              type="text"
+              [ngModel]="lastName()"
+              (ngModelChange)="lastName.set($event)"
+              autocomplete="family-name"
+              class="w-full rounded-lg border border-(--color-border) px-3 py-2.5 text-sm text-(--color-text) outline-none transition placeholder:text-gray-400 focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+              placeholder="Apellido"
+            />
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label for="email" class="mb-1.5 block text-sm font-medium text-(--color-text)">
+              Email
+            </label>
+
+            <input
+              id="email"
+              type="email"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              autocomplete="email"
+              class="w-full rounded-lg border border-(--color-border) px-3 py-2.5 text-sm text-(--color-text) outline-none transition placeholder:text-gray-400 focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+              placeholder="usuario@empresa.com"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Aplicaciones y accesos -->
+      <div class="my-7 border-t border-(--color-border)"></div>
+
+      <section>
+        <h3 class="text-sm font-semibold text-(--color-text)">Aplicaciones y accesos</h3>
+
+        <p class="mt-1 text-xs text-(--color-text-muted)">
+          Seleccioná las aplicaciones y el rol que tendrá este usuario.
+        </p>
+
+        <div class="mt-4 space-y-3">
+          @if (loadingApplications() || loadingRoles() || (editing && loadingUserApplications())) {
+            <div class="flex items-center gap-3 rounded-lg border border-(--color-border) p-4">
+              <div
+                class="h-5 w-5 animate-spin rounded-full border-2 border-(--color-border) border-t-(--color-primary)"
+              ></div>
+
+              <p class="text-sm text-(--color-text-muted)">Cargando aplicaciones y roles...</p>
+            </div>
+          } @else {
+            @for (application of applications(); track application.id) {
+              @if (!(isCurrentUser() && application.code === 'AUTH')) {
+                <div
+                  class="rounded-lg border border-(--color-border) p-4 transition"
+                  [class.bg-gray-50]="hasApplication(application.id)"
+                >
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-medium text-(--color-text)">
+                        {{ application.name }}
+                      </p>
+
+                      <p class="mt-1 text-xs text-(--color-text-muted)">
+                        {{ application.code }}
+                      </p>
+                    </div>
+
+                    <input
+                      type="checkbox"
+                      [checked]="hasApplication(application.id)"
+                      (change)="toggleApplication(application.id)"
+                      class="h-4 w-4 cursor-pointer rounded border-gray-300 accent-[var(--color-primary)] focus:ring-(--color-primary)"
+                    />
+                  </div>
+
+                  @if (hasApplication(application.id)) {
+                    <div class="mt-3">
+                      <label class="mb-1.5 block text-xs font-medium text-(--color-text-muted)">
+                        Rol
+                      </label>
+
+                      <select
+                        [ngModel]="getRoleId(application.id)"
+                        (ngModelChange)="changeRole(application.id, $event)"
+                        [ngModelOptions]="{ standalone: true }"
+                        class="w-full rounded-lg border border-(--color-border) bg-white px-3 py-2 text-sm text-(--color-text) outline-none focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+                      >
+                        @for (role of roles(); track role.id) {
+                          <option [ngValue]="role.id">
+                            {{ role.name }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+                  }
+                </div>
+              }
+            }
+          }
+        </div>
+      </section>
+
+      <!-- Estado -->
+      @if (editing && !isCurrentUser()) {
+        <div class="my-7 border-t border-(--color-border)"></div>
+
+        <section>
+          <h3 class="text-sm font-semibold text-(--color-text)">Estado</h3>
+
+          <label
+            class="mt-4 flex cursor-pointer items-center justify-between rounded-lg border border-(--color-border) p-4 transition hover:bg-gray-50"
+          >
+            <div>
+              <p class="text-sm font-medium text-(--color-text)">Usuario habilitado</p>
+
+              <p class="mt-1 text-xs text-(--color-text-muted)">
+                Los usuarios deshabilitados no pueden iniciar sesión.
+              </p>
+            </div>
+
+            <input
+              type="checkbox"
+              [ngModel]="enabled()"
+              (ngModelChange)="enabled.set($event)"
+              class="h-4 w-4 cursor-pointer rounded border-gray-300 accent-[var(--color-primary)] focus:ring-(--color-primary)"
+            />
+          </label>
+        </section>
+      }
+
+      <!-- Eliminar usuario -->
+      @if (editing && !isCurrentUser()) {
+        <div class="my-7 border-t border-(--color-border)"></div>
+
+        <section class="pb-2">
+          <h3 class="text-sm font-semibold text-(--color-text)">Eliminación de usuario</h3>
+
+          <p class="mt-1 text-xs text-(--color-text-muted)">Esta acción no se puede deshacer.</p>
+
+          <div
+            class="mt-4 flex items-center justify-between gap-4 rounded-lg border border-(--color-border) p-4 transition hover:bg-gray-50"
+          >
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-(--color-text)">Eliminar usuario</p>
+
+              <p class="mt-1 text-sm text-(--color-text-muted)">
+                Cuenta:
+                <strong class="font-semibold text-(--color-text)">
+                  {{ username() }}
+                </strong>
+              </p>
+
+              <p class="mt-1 text-sm text-(--color-text-muted)">
+                Nombre:
+                <strong class="font-semibold text-(--color-text)">
+                  {{ name() }} {{ lastName() }}
+                </strong>
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="shrink-0 cursor-pointer rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-200"
+              (click)="deleteUser()"
+            >
+              Eliminar
+            </button>
+          </div>
+        </section>
+      }
+    </div>
+
+    <!-- Footer -->
+    <div
+      class="flex items-center justify-end gap-3 border-t border-(--color-border) bg-gray-50 px-6 py-4"
+    >
+      <button
+        type="button"
+        class="cursor-pointer rounded-lg border border-(--color-border) bg-white px-4 py-2.5 text-sm font-medium text-(--color-text-muted) transition hover:bg-gray-100"
+        (click)="onClose()"
+      >
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="cursor-pointer rounded-lg bg-(--color-primary) px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-(--color-primary-hover) disabled:cursor-not-allowed disabled:opacity-50"
+        (click)="submit()"
+      >
+        {{ editing ? 'Guardar cambios' : 'Crear usuario' }}
+      </button>
+    </div>
+  </aside>
+</div>
