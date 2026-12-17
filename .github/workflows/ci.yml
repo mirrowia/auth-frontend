@@ -89,3 +89,28 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+  deploy:
+    name: Desplegar Auth Frontend
+    needs: publish-docker-image
+    runs-on: [self-hosted, linux, x64, bligraf]
+
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Iniciar sesión en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Descargar última imagen
+        run: docker compose -f /opt/docker/auth/compose.yaml pull
+
+      - name: Actualizar contenedor
+        run: docker compose -f /opt/docker/auth/compose.yaml up -d --remove-orphans
+
+      - name: Verificar frontend
+        run: curl --fail --silent --show-error http://localhost:9100/
