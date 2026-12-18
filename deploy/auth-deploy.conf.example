@@ -1,0 +1,27 @@
+# /etc/auth-deploy.conf
+# Configuración del despliegue de Auth en ESTE servidor.
+# Debe pertenecer a root y no ser escribible por otros:
+#   sudo chown root:root /etc/auth-deploy.conf && sudo chmod 644 /etc/auth-deploy.conf
+
+# Organización de GitHub en minúsculas. Solo se aceptan imágenes de
+# ghcr.io/<GHCR_ORG>/auth-frontend y ghcr.io/<GHCR_ORG>/auth-backend.
+GHCR_ORG=bligraf
+
+# Carpeta .docker del usuario que corre el runner de GitHub Actions
+# (ahí deja las credenciales de GHCR el paso "docker login" del CI).
+RUNNER_DOCKER_CONFIG=/home/actions/.docker
+
+# Nombres de servicio en /opt/docker/auth/docker-compose.yaml
+FRONTEND_SERVICE=auth-frontend
+BACKEND_SERVICE=auth-backend
+
+# --- Opcionales (estos son los valores por defecto) ---
+# APP_DIR=/opt/docker/auth
+# STATE_DIR=/var/lib/auth
+# FRONTEND_HEALTH_URL=http://127.0.0.1:9100/
+# BACKEND_HEALTH_URL=http://127.0.0.1:9180/actuator/health
+
+# --- Solo para servidores migrados antes de este script (Viper) ---
+# Imagen de respaldo inicial que ya estaba registrada.
+# FRONTEND_LEGACY_IMAGE=auth-frontend:pre-ghcr
+# BACKEND_LEGACY_IMAGE=auth-auth-api
