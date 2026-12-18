@@ -5,19 +5,19 @@
  * Se definen en brands/<cliente>/theme.css y se cargan en tiempo de ejecución
  * desde /brand/theme.css (ver src/index.html y docker-entrypoint.d/30-select-brand.sh).
  *
- * Estos valores neutros solo se usan si la marca no llegara a cargar.
+ * Estos valores (marca Mirrow) solo se usan si la marca no llegara a cargar.
  * :where() les da especificidad 0 para que theme.css siempre tenga prioridad.
  */
 :where(:root) {
-  --color-primary: #334155;
-  --color-secondary: #64748B;
-  --color-primary-hover: #1E293B;
-  --color-focus: #334155;
-  --color-background: #FFFFFF;
+  --color-primary: #5B3FD6;
+  --color-secondary: #2DD4BF;
+  --color-primary-hover: #4A30B8;
+  --color-focus: #7C66F0;
+  --color-background: #F6F5FB;
   --color-surface: #FFFFFF;
-  --color-text: #171717;
-  --color-text-muted: #737373;
-  --color-border: #D1D5DB;
+  --color-text: #1C1A2E;
+  --color-text-muted: #6B6880;
+  --color-border: #E3E1EE;
   --color-error: #DC2626;
   --color-success: #16A34A;
 }

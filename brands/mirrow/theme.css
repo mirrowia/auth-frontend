@@ -1,0 +1,25 @@
+/* Marca: Mirrow (predeterminada) */
+:root {
+  /* Identidad corporativa */
+  --color-primary: #5B3FD6;
+  --color-secondary: #2DD4BF;
+
+  /* Interacciones */
+  --color-primary-hover: #4A30B8;
+  --color-focus: #7C66F0;
+
+  /* Superficies */
+  --color-background: #F6F5FB;
+  --color-surface: #FFFFFF;
+
+  /* Textos */
+  --color-text: #1C1A2E;
+  --color-text-muted: #6B6880;
+
+  /* Bordes */
+  --color-border: #E3E1EE;
+
+  /* Estados */
+  --color-error: #DC2626;
+  --color-success: #16A34A;
+}

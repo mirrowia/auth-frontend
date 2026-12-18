@@ -95,9 +95,12 @@ jobs:
   # El despliegue lo hace /usr/local/sbin/deploy-auth-frontend en el servidor
   # (ver deploy/README.md): health check y rollback automático incluidos.
   # ------------------------------------------------------------------
+  # Solo despliega si el repo tiene DEPLOY_RUNNER_LABEL (repos de clientes).
+  # En el repo principal (mirrowia) se compila y publica la imagen, sin desplegar.
   deploy:
     name: Desplegar Auth Frontend
     needs: publish-docker-image
+    if: vars.DEPLOY_RUNNER_LABEL != ''
     runs-on:
       - self-hosted
       - linux

@@ -4,6 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:mirrow": "ng serve -c mirrow",
     "start:bligraf": "ng serve -c bligraf",
     "start:bissio": "ng serve -c bissio",
     "build": "ng build",

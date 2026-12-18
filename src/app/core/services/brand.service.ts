@@ -17,9 +17,9 @@ export interface Brand {
 }
 
 const DEFAULT_BRAND: Brand = {
-  companyName: '',
+  companyName: 'Mirrow',
   applicationName: 'Sistema de aplicaciones',
-  title: 'Sistema de aplicaciones',
+  title: 'Mirrow',
 };
 
 @Injectable({

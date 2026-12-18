@@ -8,7 +8,12 @@ HTML_DIR="/usr/share/nginx/html"
 BRANDS_DIR="$HTML_DIR/brands"
 TARGET_DIR="$HTML_DIR/brand"
 
-: "${BRAND:?Falta definir BRAND (marcas disponibles: $(ls "$BRANDS_DIR" | tr '\n' ' '))}"
+DEFAULT_BRAND="mirrow"
+
+if [ -z "${BRAND:-}" ]; then
+  echo "AVISO: BRAND no está definida; se usa la marca predeterminada '$DEFAULT_BRAND'." >&2
+  BRAND="$DEFAULT_BRAND"
+fi
 
 if [ ! -d "$BRANDS_DIR/$BRAND" ]; then
   echo "La marca '$BRAND' no existe. Marcas disponibles: $(ls "$BRANDS_DIR" | tr '\n' ' ')" >&2

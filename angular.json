@@ -65,7 +65,7 @@
                 },
                 {
                   "glob": "**/*",
-                  "input": "brands/bligraf",
+                  "input": "brands/mirrow",
                   "output": "brand"
                 }
               ]
@@ -105,6 +105,24 @@
                   "output": "brand"
                 }
               ]
+            },
+            "mirrow": {
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "brands",
+                  "output": "brands"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "brands/mirrow",
+                  "output": "brand"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -126,6 +144,9 @@
             },
             "bissio": {
               "buildTarget": "Auth:build:development,bissio"
+            },
+            "mirrow": {
+              "buildTarget": "Auth:build:development,mirrow"
             }
           },
           "defaultConfiguration": "development"
