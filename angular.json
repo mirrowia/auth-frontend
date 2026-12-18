@@ -69,6 +69,42 @@
                   "output": "brand"
                 }
               ]
+            },
+            "bligraf": {
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "brands",
+                  "output": "brands"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "brands/bligraf",
+                  "output": "brand"
+                }
+              ]
+            },
+            "bissio": {
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "brands",
+                  "output": "brands"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "brands/bissio",
+                  "output": "brand"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -84,6 +120,12 @@
             },
             "development": {
               "buildTarget": "Auth:build:development"
+            },
+            "bligraf": {
+              "buildTarget": "Auth:build:development,bligraf"
+            },
+            "bissio": {
+              "buildTarget": "Auth:build:development,bissio"
             }
           },
           "defaultConfiguration": "development"

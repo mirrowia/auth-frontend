@@ -16,11 +16,11 @@ Lo único que cambia por cliente está en esta carpeta:
   (por ejemplo `BRAND=bligraf` o `BRAND=bissio` en el `.env`).
   Al arrancar, `docker-entrypoint.d/30-select-brand.sh` copia
   `brands/$BRAND/` a `/brand/`. Si `BRAND` falta o no existe, el contenedor no arranca.
-- **En desarrollo (`ng serve`):** se usa `brands/bligraf`. Para probar otra marca,
-  cambiá `"input": "brands/bligraf"` en la configuración `development` de `angular.json`.
+- **En desarrollo:** `pnpm start:bligraf` o `pnpm start:bissio` (`pnpm start` usa bligraf).
 
 ## Agregar un cliente nuevo
 
 1. Copiar una carpeta existente, por ejemplo `brands/bligraf` → `brands/nuevo-cliente`.
 2. Editar `brand.json` y `theme.css`, y reemplazar `favicon.ico` y `logo.png`.
-3. En el servidor del cliente, definir `BRAND=nuevo-cliente`.
+3. En `angular.json`, copiar la configuración `bissio` (en `build` y en `serve`) con el nombre nuevo, y agregar `start:nuevo-cliente` en `package.json`.
+4. En el servidor del cliente, definir `BRAND=nuevo-cliente`.
