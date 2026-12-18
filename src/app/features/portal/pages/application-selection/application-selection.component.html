@@ -159,17 +159,18 @@
               </span>
             </button>
 
-            <!-- Novedades: punto rojo en la esquina de la tarjeta -->
+            <!-- Novedades: punto discreto en la esquina de la tarjeta (área de clic mayor que el punto) -->
             @if (newReleaseCount(application) > 0) {
               <button
                 type="button"
                 (click)="openReleaseNotes(application, $event)"
-                class="absolute -right-2 -top-2 z-10 flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-full bg-red-600 px-2 text-xs font-bold text-white shadow-md ring-4 ring-(--color-background) transition hover:scale-110 hover:bg-red-700"
+                class="group/novedades absolute right-2 top-2 z-10 flex cursor-pointer items-center justify-center rounded-full p-2"
                 [attr.aria-label]="'Ver novedades de ' + getApplicationDisplayName(application)"
                 [title]="newReleaseCount(application) === 1 ? '1 novedad' : newReleaseCount(application) + ' novedades'"
               >
-                <span class="absolute inset-0 -z-10 animate-ping rounded-full bg-red-400 opacity-60"></span>
-                {{ newReleaseCount(application) }}
+                <span
+                  class="block h-2 w-2 rounded-full bg-(--color-primary) opacity-60 transition-opacity group-hover/novedades:opacity-100"
+                ></span>
               </button>
             }
             </div>

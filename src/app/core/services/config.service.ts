@@ -10,6 +10,13 @@ export interface AppConfig {
     PAGO_PROVEEDORES: string;
     AUTH: string;
   };
+  /**
+   * API (termina en /api) de las otras aplicaciones, para leer sus novedades.
+   * Opcional: Auth usa apiUrl.
+   */
+  applicationsApi?: {
+    PAGO_PROVEEDORES?: string;
+  };
 }
 
 @Injectable({
@@ -43,6 +50,17 @@ export class ConfigService {
 
   get webUrl(): string {
     return this.config.webUrl;
+  }
+
+  /** API de la aplicación (termina en /api). Vacío si no está configurada. */
+  getApplicationApiUrl(applicationCode: string): string {
+    if (applicationCode === 'AUTH') {
+      return this.config.apiUrl;
+    }
+
+    return this.config.applicationsApi?.[
+      applicationCode as keyof NonNullable<AppConfig['applicationsApi']>
+    ] || '';
   }
 
   getApplicationUrl(applicationCode: string): string {

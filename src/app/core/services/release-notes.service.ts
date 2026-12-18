@@ -8,8 +8,6 @@ import {
   ReleaseSeen,
 } from '../models/release-notes.model';
 
-const NOTES_FILE = 'release-notes.json';
-
 @Injectable({
   providedIn: 'root',
 })
@@ -22,8 +20,8 @@ export class ReleaseNotesService {
   }
 
   /**
-   * Notas publicadas por el frontend de la aplicación (public/release-notes.json).
-   * Devuelve null si la aplicación no publica notas o no se pueden leer.
+   * Novedades publicadas por el backend de la aplicación (GET {api}/release-notes,
+   * público). Devuelve null si la aplicación no tiene API configurada o no se pueden leer.
    */
   getNotes(applicationCode: string): Observable<ReleaseNotes | null> {
     const url = this.getNotesUrl(applicationCode);
@@ -33,8 +31,8 @@ export class ReleaseNotesService {
     }
 
     // fetch en lugar de HttpClient: el interceptor agrega withCredentials a
-    // todas las solicitudes y el archivo de otra aplicación se publica con
-    // CORS abierto (sin cookies). no-store evita leer una copia vieja.
+    // todas las solicitudes y el endpoint de novedades es público, con CORS
+    // abierto y sin cookies. no-store evita leer una copia vieja.
     return from(
       fetch(url, { credentials: 'omit', cache: 'no-store' }).then(response =>
         response.ok ? (response.json() as Promise<ReleaseNotes>) : null,
@@ -93,24 +91,15 @@ export class ReleaseNotesService {
   }
 
   private getNotesUrl(applicationCode: string): string | null {
-    // Las notas de Auth las publica este mismo frontend
-    if (applicationCode === 'AUTH') {
-      return `/${NOTES_FILE}`;
-    }
+    const apiUrl = this.configService.getApplicationApiUrl(applicationCode);
 
-    const applicationUrl = this.configService.getApplicationUrl(applicationCode);
-
-    if (!applicationUrl) {
+    if (!apiUrl) {
       return null;
     }
 
-    try {
-      const base = applicationUrl.endsWith('/') ? applicationUrl : `${applicationUrl}/`;
-      return new URL(NOTES_FILE, new URL(base, window.location.origin)).toString();
-    } catch {
-      return null;
-    }
+    return `${apiUrl.replace(/\/+$/, '')}/release-notes`;
   }
+
 }
 
 /** Compara versiones X.Y.Z. Negativo si a < b, positivo si a > b. */

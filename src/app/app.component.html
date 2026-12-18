@@ -1,8 +1,20 @@
 <router-outlet></router-outlet>
 
-<!-- Versión de la aplicación (se actualiza con pnpm release) -->
-<div
-  class="pointer-events-none fixed bottom-2 left-3 z-40 select-none text-[11px] tracking-wide text-(--color-text-muted)"
+<!-- Versión de la aplicación (se actualiza con pnpm release): abre el historial de novedades -->
+<button
+  type="button"
+  (click)="openReleaseHistory()"
+  class="fixed bottom-2 left-3 z-40 cursor-pointer select-none text-[11px] tracking-wide text-(--color-text-muted) transition-colors hover:text-(--color-text) hover:underline"
+  title="Ver novedades"
+  aria-label="Ver novedades de la versión"
 >
   v{{ version }}
-</div>
+</button>
+
+@if (releaseHistory(); as updates) {
+  <app-release-notes-drawer
+    applicationName="Administración de usuarios"
+    [updates]="updates"
+    (closed)="closeReleaseHistory()"
+  />
+}

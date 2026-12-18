@@ -40,37 +40,77 @@
     </div>
 
     <!-- Versiones -->
-    <div class="flex-1 space-y-6 overflow-y-auto px-6 py-6">
-      @for (entry of updates().versions; track entry.version) {
+    <div class="flex-1 space-y-4 overflow-y-auto px-6 py-6">
+      @for (entry of updates().versions; track entry.version; let first = $first) {
         <section>
-          <div class="mb-3 flex items-center gap-2">
-            <h3 class="text-base font-semibold text-(--color-text)">Versión {{ entry.version }}</h3>
+          @if (first) {
+            <!-- Versión más reciente: siempre expandida -->
+            <div class="mb-3 flex items-center gap-2">
+              <h3 class="text-base font-semibold text-(--color-text)">Versión {{ entry.version }}</h3>
 
-            @if (updates().newVersions.has(entry.version)) {
-              <span
-                class="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white"
-              >
-                Nuevo
-              </span>
-            }
-
-            <span class="ml-auto text-xs text-(--color-text-muted)">{{ formatDate(entry.fecha) }}</span>
-          </div>
-
-          <ul class="space-y-2.5">
-            @for (cambio of entry.cambios; track $index) {
-              <li class="flex items-start gap-3 rounded-lg border border-(--color-border) px-3 py-2.5">
+              @if (updates().newVersions.has(entry.version)) {
                 <span
-                  class="mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset"
-                  [class]="typeClass(cambio.tipo)"
+                  class="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white"
                 >
-                  {{ typeLabel(cambio.tipo) }}
+                  Nuevo
                 </span>
+              }
 
-                <span class="text-sm leading-relaxed text-(--color-text)">{{ cambio.texto }}</span>
-              </li>
-            }
-          </ul>
+              <span class="ml-auto text-xs text-(--color-text-muted)">{{ formatDate(entry.fecha) }}</span>
+            </div>
+          } @else {
+            <!-- Versiones anteriores: plegadas, se expanden con un clic -->
+            <button
+              type="button"
+              class="group flex w-full cursor-pointer items-center gap-2 rounded-lg py-1 text-left"
+              [attr.aria-expanded]="isExpanded(entry.version)"
+              (click)="toggle(entry.version)"
+            >
+              <svg
+                class="h-4 w-4 shrink-0 text-(--color-text-muted) transition-transform"
+                [class.rotate-90]="isExpanded(entry.version)"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" />
+              </svg>
+
+              <span class="text-base font-semibold text-(--color-text) transition-colors group-hover:text-(--color-primary)">Versión {{ entry.version }}</span>
+
+                @if (updates().newVersions.has(entry.version)) {
+                  <span
+                    class="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white"
+                  >
+                    Nuevo
+                  </span>
+                }
+
+              <span class="text-xs text-(--color-text-muted)">
+                {{ entry.cambios.length }} {{ entry.cambios.length === 1 ? 'cambio' : 'cambios' }}
+              </span>
+
+              <span class="ml-auto text-xs text-(--color-text-muted)">{{ formatDate(entry.fecha) }}</span>
+            </button>
+          }
+
+          @if (first || isExpanded(entry.version)) {
+            <ul class="space-y-2.5" [class.mt-3]="!first">
+              @for (cambio of entry.cambios; track $index) {
+                <li class="flex items-start gap-3 rounded-lg border border-(--color-border) px-3 py-2.5">
+                  <span
+                    class="mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset"
+                    [class]="typeClass(cambio.tipo)"
+                  >
+                    {{ typeLabel(cambio.tipo) }}
+                  </span>
+
+                  <span class="text-sm leading-relaxed text-(--color-text)">{{ cambio.texto }}</span>
+                </li>
+              }
+            </ul>
+          }
         </section>
       } @empty {
         <p class="py-10 text-center text-sm text-(--color-text-muted)">

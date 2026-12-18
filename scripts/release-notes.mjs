@@ -10,8 +10,11 @@
  *     "visible": false: vos elegís cuáles se muestran.
  *
  *   pnpm release:publicar
- *     Valida release-notes.json y genera public/release-notes.json
- *     (el que se publica) solo con los cambios "visible": true.
+ *     Valida release-notes.json y genera la migración repetible de Flyway
+ *     ../backend/src/main/resources/db/migration/R__release_notes.sql
+ *     solo con los cambios "visible": true. Al desplegar el backend, Flyway
+ *     la vuelve a ejecutar si cambió y las novedades quedan en la base,
+ *     expuestas en GET /api/release-notes.
  *     Ejecutarlo después de editar las notas y antes de hacer commit.
  *
  * release-notes.json (raíz del repo) es el archivo que se edita a mano:
@@ -38,7 +41,7 @@ const FRONTEND_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BACKEND_DIR = resolve(FRONTEND_DIR, '..', 'backend');
 
 const NOTES_FILE = join(FRONTEND_DIR, 'release-notes.json');
-const PUBLIC_NOTES_FILE = join(FRONTEND_DIR, 'public', 'release-notes.json');
+const SQL_FILE = join(BACKEND_DIR, 'src', 'main', 'resources', 'db', 'migration', 'R__release_notes.sql');
 const PACKAGE_FILE = join(FRONTEND_DIR, 'package.json');
 const VERSION_TS_FILE = join(FRONTEND_DIR, 'src', 'app', 'core', 'app-version.ts');
 const GRADLE_FILE = join(BACKEND_DIR, 'build.gradle');
@@ -184,26 +187,53 @@ function validate(notes) {
   }
 }
 
+function sqlString(value) {
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
+
+function buildSql(notes) {
+  const lines = [
+    '-- Generado por scripts/release-notes.mjs (pnpm release:publicar) en el frontend.',
+    '-- No editar a mano: editar release-notes.json y volver a publicar.',
+    '--',
+    '-- Migración repetible: Flyway la vuelve a ejecutar cada vez que cambia.',
+    '-- Reemplaza todas las novedades por las versiones y cambios visibles.',
+    '',
+    'DELETE FROM release_change;',
+    'DELETE FROM release_version;',
+    '',
+    'INSERT INTO release_version (version, fecha) VALUES',
+    notes.versiones.map(entry => `    (${sqlString(entry.version)}, DATE ${sqlString(entry.fecha)})`).join(',\n') + ';',
+  ];
+
+  const cambios = notes.versiones.flatMap(entry =>
+    entry.cambios
+      .filter(cambio => cambio.visible)
+      .map((cambio, index) =>
+        `    (${sqlString(entry.version)}, ${index + 1}, ${sqlString(cambio.tipo)}, ${sqlString(cambio.texto.trim())})`,
+      ),
+  );
+
+  if (cambios.length > 0) {
+    lines.push('', 'INSERT INTO release_change (version, orden, tipo, texto) VALUES', cambios.join(',\n') + ';');
+  }
+
+  return lines.join('\n') + '\n';
+}
+
 function publish(notes) {
   validate(notes);
 
-  const published = {
-    aplicacion: notes.aplicacion,
-    versiones: notes.versiones.map(entry => ({
-      version: entry.version,
-      fecha: entry.fecha,
-      cambios: entry.cambios
-        .filter(cambio => cambio.visible)
-        .map(cambio => ({ tipo: cambio.tipo, texto: cambio.texto.trim() })),
-    })),
-  };
+  if (!existsSync(dirname(SQL_FILE))) {
+    fail(`No se encontró ${dirname(SQL_FILE)}: el backend debe estar en ../backend.`);
+  }
 
-  writeJson(PUBLIC_NOTES_FILE, published);
+  writeFileSync(SQL_FILE, buildSql(notes), 'utf8');
   writeVersionTs(notes.versiones[0].version);
 
-  const visibles = published.versiones[0].cambios.length;
+  const visibles = notes.versiones[0].cambios.filter(cambio => cambio.visible).length;
   console.log(
-    `✔ public/release-notes.json actualizado (v${notes.versiones[0].version}: ` +
+    `✔ ../backend/.../R__release_notes.sql actualizado (v${notes.versiones[0].version}: ` +
       `${visibles} cambio${visibles === 1 ? '' : 's'} visible${visibles === 1 ? '' : 's'}).`,
   );
 }

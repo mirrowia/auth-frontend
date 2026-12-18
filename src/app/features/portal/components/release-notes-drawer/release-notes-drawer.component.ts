@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import {
   ApplicationReleaseUpdates,
   ReleaseChangeType,
@@ -26,6 +26,23 @@ export class ReleaseNotesDrawerComponent {
     mejora: 'bg-sky-50 text-sky-700 ring-sky-200',
     correccion: 'bg-amber-50 text-amber-700 ring-amber-200',
   };
+
+  /** Versiones anteriores que el usuario expandió (la más reciente siempre se muestra). */
+  private readonly expanded = signal<ReadonlySet<string>>(new Set());
+
+  isExpanded(version: string): boolean {
+    return this.expanded().has(version);
+  }
+
+  toggle(version: string): void {
+    this.expanded.update(current => {
+      const next = new Set(current);
+      if (!next.delete(version)) {
+        next.add(version);
+      }
+      return next;
+    });
+  }
 
   typeLabel(type: ReleaseChangeType): string {
     return this.typeLabels[type] ?? type;

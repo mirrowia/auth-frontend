@@ -2,6 +2,60 @@
   "aplicacion": "AUTH",
   "versiones": [
     {
+      "version": "1.1.0",
+      "fecha": "2026-12-18",
+      "cambios": [
+        {
+          "tipo": "nuevo",
+          "texto": "Panel de novedades: un punto en cada aplicación avisa cuando hay cambios nuevos y podés ver qué cambió en cada versión.",
+          "visible": true,
+          "origen": "frontend"
+        },
+        {
+          "tipo": "mejora",
+          "texto": "deploy/README: BRAND debe llegar al contenedor (env_file o environment)",
+          "visible": false,
+          "origen": "frontend"
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Marca predeterminada Mirrow",
+          "visible": false,
+          "origen": "frontend"
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Desarrollo: pnpm start:bligraf / start:bissio para probar cada marca",
+          "visible": false,
+          "origen": "frontend"
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Novedades: registrar la última versión vista por usuario y aplicación",
+          "visible": false,
+          "origen": "backend"
+        },
+        {
+          "tipo": "mejora",
+          "texto": "deploy/README: BRAND debe llegar al contenedor (env_file o environment)",
+          "visible": false,
+          "origen": "backend"
+        },
+        {
+          "tipo": "mejora",
+          "texto": "Health: excluir el chequeo de correo de /actuator/health",
+          "visible": false,
+          "origen": "backend"
+        },
+        {
+          "tipo": "mejora",
+          "texto": "CI: en el repo principal (mirrowia) no despliega si no hay DEPLOY_RUNNER_LABEL",
+          "visible": false,
+          "origen": "backend"
+        }
+      ]
+    },
+    {
       "version": "1.0.0",
       "fecha": "2026-12-18",
       "cambios": []

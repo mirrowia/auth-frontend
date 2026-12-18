@@ -50,6 +50,21 @@ sudo visudo -c
 >
 > Verificar con `docker exec auth-frontend printenv BRAND`. Sin `BRAND`, el frontend usa la marca Mirrow.
 
+### Novedades de Pago de Proveedores: `PAGO_PROVEEDORES_API_URL`
+
+El portal lee las novedades de cada aplicación desde su backend (`GET <api>/release-notes`,
+público). Para Pago de Proveedores necesita la URL de su API, terminada en `/api`:
+
+```bash
+# /opt/docker/auth/.env
+PAGO_PROVEEDORES_API_URL=https://<dominio-pago-proveedores>/api
+```
+
+> Igual que `BRAND`, tiene que llegar al contenedor del frontend (`env_file` o agregarla a
+> `environment:`). Es opcional: si falta, el portal funciona igual pero no muestra el aviso
+> de novedades de Pago de Proveedores. Verificar con
+> `docker exec auth-frontend cat /usr/share/nginx/html/config.json`.
+
 En el primer despliegue, el script toma la imagen que está corriendo, la etiqueta
 como `auth-frontend:initial` / `auth-backend:initial` y la usa como respaldo.
 

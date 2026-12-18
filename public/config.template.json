@@ -4,5 +4,8 @@
   "applications": {
     "PAGO_PROVEEDORES": "${PAGO_PROVEEDORES_URL}",
     "AUTH": "${AUTH_URL}"
+  },
+  "applicationsApi": {
+    "PAGO_PROVEEDORES": "${PAGO_PROVEEDORES_API_URL}"
   }
 }
