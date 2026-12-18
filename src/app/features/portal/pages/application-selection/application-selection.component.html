@@ -70,10 +70,11 @@
         <!-- Aplicaciones -->
         <div class="flex flex-wrap justify-center gap-6">
           @for (application of applications(); track application.applicationId) {
+            <div class="relative w-full max-w-[320px] flex-shrink-0">
             <button
               type="button"
               (click)="selectApplication(application)"
-              class="group relative flex h-60 w-full max-w-[320px] flex-shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl border border-(--color-border) bg-(--color-surface) p-8 text-center shadow-md transition-all duration-200 hover:-translate-y-1 hover:border-(--color-primary) hover:shadow-xl"
+              class="group relative flex h-60 w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-(--color-border) bg-(--color-surface) p-8 text-center shadow-md transition-all duration-200 hover:-translate-y-1 hover:border-(--color-primary) hover:shadow-xl"
             >
               <!-- Icono -->
               <div
@@ -157,11 +158,37 @@
                 }
               </span>
             </button>
+
+            <!-- Novedades: punto rojo en la esquina de la tarjeta -->
+            @if (newReleaseCount(application) > 0) {
+              <button
+                type="button"
+                (click)="openReleaseNotes(application, $event)"
+                class="absolute -right-2 -top-2 z-10 flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-full bg-red-600 px-2 text-xs font-bold text-white shadow-md ring-4 ring-(--color-background) transition hover:scale-110 hover:bg-red-700"
+                [attr.aria-label]="'Ver novedades de ' + getApplicationDisplayName(application)"
+                [title]="newReleaseCount(application) === 1 ? '1 novedad' : newReleaseCount(application) + ' novedades'"
+              >
+                <span class="absolute inset-0 -z-10 animate-ping rounded-full bg-red-400 opacity-60"></span>
+                {{ newReleaseCount(application) }}
+              </button>
+            }
+            </div>
           }
         </div>
       }
     }
   </div>
+
+  <!-- Panel de novedades -->
+  @if (releaseNotesApplication(); as application) {
+    @if (releaseUpdates()[application.applicationCode]; as updates) {
+      <app-release-notes-drawer
+        [applicationName]="getApplicationDisplayName(application)"
+        [updates]="updates"
+        (closed)="closeReleaseNotes()"
+      />
+    }
+  }
 
   <!-- Firma -->
   <div class="absolute bottom-4 right-5 text-[11px] tracking-wide text-(--color-text-muted)">

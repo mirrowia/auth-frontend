@@ -1,0 +1,93 @@
+<div class="fixed inset-0 z-50" role="dialog" aria-modal="true">
+  <!-- Overlay -->
+  <button
+    type="button"
+    class="absolute inset-0 h-full w-full cursor-pointer bg-black/40 backdrop-blur-[2px]"
+    aria-label="Cerrar"
+    (click)="onClose()"
+  ></button>
+
+  <!-- Drawer -->
+  <aside
+    class="absolute right-0 top-0 flex h-full w-full max-w-lg flex-col bg-(--color-surface) shadow-2xl"
+  >
+    <!-- Header -->
+    <div class="flex items-start justify-between border-b border-(--color-border) px-6 py-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-(--color-primary)">
+          Novedades
+        </p>
+
+        <h2 class="mt-1 text-xl font-semibold text-(--color-text)">
+          {{ applicationName() }}
+        </h2>
+
+        <p class="mt-1 text-sm text-(--color-text-muted)">
+          Versión actual {{ updates().latestVersion }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="cursor-pointer rounded-lg p-2 text-(--color-text-muted) transition hover:bg-gray-100 hover:text-(--color-text)"
+        aria-label="Cerrar"
+        (click)="onClose()"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Versiones -->
+    <div class="flex-1 space-y-6 overflow-y-auto px-6 py-6">
+      @for (entry of updates().versions; track entry.version) {
+        <section>
+          <div class="mb-3 flex items-center gap-2">
+            <h3 class="text-base font-semibold text-(--color-text)">Versión {{ entry.version }}</h3>
+
+            @if (updates().newVersions.has(entry.version)) {
+              <span
+                class="rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white"
+              >
+                Nuevo
+              </span>
+            }
+
+            <span class="ml-auto text-xs text-(--color-text-muted)">{{ formatDate(entry.fecha) }}</span>
+          </div>
+
+          <ul class="space-y-2.5">
+            @for (cambio of entry.cambios; track $index) {
+              <li class="flex items-start gap-3 rounded-lg border border-(--color-border) px-3 py-2.5">
+                <span
+                  class="mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset"
+                  [class]="typeClass(cambio.tipo)"
+                >
+                  {{ typeLabel(cambio.tipo) }}
+                </span>
+
+                <span class="text-sm leading-relaxed text-(--color-text)">{{ cambio.texto }}</span>
+              </li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        <p class="py-10 text-center text-sm text-(--color-text-muted)">
+          No hay novedades para mostrar.
+        </p>
+      }
+    </div>
+
+    <!-- Footer -->
+    <div class="border-t border-(--color-border) px-6 py-4">
+      <button
+        type="button"
+        class="w-full cursor-pointer rounded-lg bg-(--color-primary) px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-(--color-primary-hover)"
+        (click)="onClose()"
+      >
+        Entendido
+      </button>
+    </div>
+  </aside>
+</div>
