@@ -1,30 +1,23 @@
 @import "tailwindcss";
 
-:root {
-  /* Identidad corporativa */
-  --color-primary: #439D45;
-  --color-secondary: #050505;
-
-  /* Acciones destacadas */
-  --color-action: #246B2A;
-  --color-action-hover: #1D5722;
-
-  /* Superficies */
+/*
+ * Los colores de cada cliente NO van acá.
+ * Se definen en brands/<cliente>/theme.css y se cargan en tiempo de ejecución
+ * desde /brand/theme.css (ver src/index.html y docker-entrypoint.d/30-select-brand.sh).
+ *
+ * Estos valores neutros solo se usan si la marca no llegara a cargar.
+ * :where() les da especificidad 0 para que theme.css siempre tenga prioridad.
+ */
+:where(:root) {
+  --color-primary: #334155;
+  --color-secondary: #64748B;
+  --color-primary-hover: #1E293B;
+  --color-focus: #334155;
   --color-background: #FFFFFF;
   --color-surface: #FFFFFF;
-
-  /* Textos */
   --color-text: #171717;
   --color-text-muted: #737373;
-
-  /* Bordes */
   --color-border: #D1D5DB;
-
-  /* Estados */
   --color-error: #DC2626;
-  --color-success: #439D45;
-
-  /* Interacciones */
-  --color-primary-hover: #368438;
-  --color-focus: #439D45;
+  --color-success: #16A34A;
 }

@@ -2,21 +2,19 @@ import { Component, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterOutlet } from '@angular/router';
 
-import { APP_CONFIG } from './core/config/app.config';
+import { BrandService } from './core/services/brand.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [
-    RouterOutlet
-  ],
-  templateUrl: './app.component.html'
+  imports: [RouterOutlet],
+  templateUrl: './app.component.html',
 })
 export class AppComponent {
-
-  private titleService = inject(Title);
+  private readonly titleService = inject(Title);
+  private readonly brandService = inject(BrandService);
 
   constructor() {
-    this.titleService.setTitle(APP_CONFIG.title);
+    this.titleService.setTitle(this.brandService.brand().title);
   }
 }

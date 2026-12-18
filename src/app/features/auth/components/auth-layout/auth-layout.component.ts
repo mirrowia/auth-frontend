@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { APP_CONFIG } from '../../../../core/config/app.config';
+import { Component, Input, inject } from '@angular/core';
+import { BrandService } from '../../../../core/services/brand.service';
 
 @Component({
   selector: 'app-auth-layout',
@@ -9,5 +9,5 @@ import { APP_CONFIG } from '../../../../core/config/app.config';
 export class AuthLayoutComponent {
   @Input() subtitle = '';
 
-  protected readonly config = APP_CONFIG;
+  protected readonly brand = inject(BrandService).brand;
 }

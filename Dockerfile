@@ -6,10 +6,11 @@ RUN apk add --no-cache gettext-envsubst
 # Copiar aplicación Angular previamente compilada por GitHub Actions
 COPY dist/Auth/browser/ /usr/share/nginx/html/
 
-# Copiar script de generación de configuración
-COPY docker-entrypoint.d/40-generate-config.sh /docker-entrypoint.d/40-generate-config.sh
+# Copiar scripts de arranque (selección de marca y configuración runtime)
+COPY docker-entrypoint.d/ /docker-entrypoint.d/
 
-RUN chmod +x /docker-entrypoint.d/40-generate-config.sh
+RUN chmod +x /docker-entrypoint.d/*.sh \
+    && rm -rf /usr/share/nginx/html/brand
 
 # Configuración de Nginx
 COPY nginx.conf /etc/nginx/conf.d/default.conf

@@ -1,4 +1,3 @@
-
 name: Auth Frontend CI/CD
 
 on:
@@ -89,14 +88,33 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+  # ------------------------------------------------------------------
+  # Despliegue. Es el mismo archivo para todos los clientes; lo que cambia
+  # se define en Settings > Secrets and variables > Actions > Variables
+  # de cada repositorio:
+  #   DEPLOY_RUNNER_LABEL  (obligatoria) etiqueta del runner self-hosted
+  #   DEPLOY_SCRIPT        (opcional) script de despliegue en el servidor;
+  #                        recibe la imagen como argumento y se ejecuta con sudo
+  #   COMPOSE_FILE         (opcional) si no hay DEPLOY_SCRIPT, se usa
+  #                        docker compose con este archivo
+  #                        (por defecto /opt/docker/auth/docker-compose.yaml)
+  # ------------------------------------------------------------------
   deploy:
     name: Desplegar Auth Frontend
     needs: publish-docker-image
-    runs-on: [self-hosted, linux, x64, bligraf]
+    runs-on:
+      - self-hosted
+      - linux
+      - x64
+      - ${{ vars.DEPLOY_RUNNER_LABEL }}
 
     permissions:
       contents: read
       packages: read
+
+    env:
+      DEPLOY_SCRIPT: ${{ vars.DEPLOY_SCRIPT }}
+      COMPOSE_FILE: ${{ vars.COMPOSE_FILE || '/opt/docker/auth/docker-compose.yaml' }}
 
     steps:
       - name: Iniciar sesión en GHCR
@@ -106,11 +124,21 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Descargar última imagen
-        run: docker compose -f /opt/docker/auth/compose.yaml pull
+      - name: Desplegar
+        shell: bash
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:sha-${GITHUB_SHA}"
 
-      - name: Actualizar contenedor
-        run: docker compose -f /opt/docker/auth/compose.yaml up -d --remove-orphans
+          if [ -n "$DEPLOY_SCRIPT" ]; then
+            echo "Desplegando $IMAGE con $DEPLOY_SCRIPT"
+            sudo "$DEPLOY_SCRIPT" "$IMAGE"
+          else
+            echo "Desplegando con docker compose ($COMPOSE_FILE)"
+            docker compose -f "$COMPOSE_FILE" pull
+            docker compose -f "$COMPOSE_FILE" up -d --remove-orphans
+            curl --fail --silent --show-error http://localhost:9100/
+          fi
 
-      - name: Verificar frontend
-        run: curl --fail --silent --show-error http://localhost:9100/
+      - name: Cerrar sesión en GHCR
+        if: always()
+        run: docker logout ghcr.io

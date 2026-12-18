@@ -1,5 +1,4 @@
 <app-auth-layout subtitle="Acceso al sistema de aplicaciones">
-  <!-- Formulario -->
   <form (ngSubmit)="login()" class="space-y-5">
     <!-- Usuario -->
     <div>
@@ -18,7 +17,7 @@
         placeholder="Ingrese su usuario"
         autocomplete="username"
         required
-        class="w-full rounded-lg border border-(--color-border) bg-white p-3 text-(--color-text) placeholder-gray-400 outline-none transition-all focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+        class="w-full rounded-lg border border-(--color-border) bg-(--color-surface) p-3 text-(--color-text) placeholder:text-(--color-text-muted) outline-none transition-all focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-focus)/20"
       />
     </div>
 
@@ -39,13 +38,13 @@
         placeholder="••••••••"
         autocomplete="current-password"
         required
-        class="w-full rounded-lg border border-(--color-border) bg-white p-3 text-(--color-text) placeholder-gray-400 outline-none transition-all focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-primary)/20"
+        class="w-full rounded-lg border border-(--color-border) bg-(--color-surface) p-3 text-(--color-text) placeholder:text-(--color-text-muted) outline-none transition-all focus:border-(--color-primary) focus:ring-2 focus:ring-(--color-focus)/20"
       />
     </div>
 
     <!-- Error -->
     @if (error()) {
-      <div class="rounded border-l-4 border-red-500 bg-red-50 p-3 text-sm text-red-700">
+      <div class="rounded border-l-4 border-(--color-error) bg-red-50 p-3 text-sm text-red-700">
         {{ error() }}
       </div>
     }
@@ -54,7 +53,7 @@
     <button
       type="submit"
       [disabled]="loading()"
-      class="mt-2 w-full cursor-pointer rounded-lg bg-(--color-primary) p-3 font-semibold text-white shadow-md transition-colors duration-200 hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+      class="mt-2 w-full cursor-pointer rounded-lg bg-(--color-primary) p-3 font-semibold text-white shadow-md transition-colors duration-200 hover:bg-(--color-primary-hover) disabled:cursor-not-allowed disabled:opacity-60"
     >
       @if (loading()) {
         Ingresando...

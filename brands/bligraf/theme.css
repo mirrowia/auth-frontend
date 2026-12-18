@@ -1,0 +1,25 @@
+/* Marca: Bligraf */
+:root {
+  /* Identidad corporativa */
+  --color-primary: #439D45;
+  --color-secondary: #050505;
+
+  /* Interacciones */
+  --color-primary-hover: #368438;
+  --color-focus: #439D45;
+
+  /* Superficies */
+  --color-background: #FFFFFF;
+  --color-surface: #FFFFFF;
+
+  /* Textos */
+  --color-text: #171717;
+  --color-text-muted: #737373;
+
+  /* Bordes */
+  --color-border: #D1D5DB;
+
+  /* Estados */
+  --color-error: #DC2626;
+  --color-success: #439D45;
+}

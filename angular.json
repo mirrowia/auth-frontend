@@ -22,6 +22,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "brands",
+                "output": "brands"
               }
             ],
             "styles": [
@@ -47,7 +52,23 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "brands",
+                  "output": "brands"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "brands/bligraf",
+                  "output": "brand"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"

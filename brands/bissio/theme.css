@@ -1,0 +1,25 @@
+/* Marca: Estudio Bissio */
+:root {
+  /* Identidad corporativa */
+  --color-primary: #1E3A60;
+  --color-secondary: #2BB3E5;
+
+  /* Interacciones */
+  --color-primary-hover: #2BB3E5;
+  --color-focus: #2BB3E5;
+
+  /* Superficies */
+  --color-background: #F0F4F8;
+  --color-surface: #FFFFFF;
+
+  /* Textos */
+  --color-text: #1E293B;
+  --color-text-muted: #64748B;
+
+  /* Bordes */
+  --color-border: #E2E8F0;
+
+  /* Estados */
+  --color-error: #DC2626;
+  --color-success: #16A34A;
+}

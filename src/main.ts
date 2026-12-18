@@ -9,6 +9,7 @@ import { LOCALE_ID, provideAppInitializer, inject } from '@angular/core';
 
 import { AppComponent } from './app/app.component';
 import { ConfigService } from './app/core/services/config.service';
+import { BrandService } from './app/core/services/brand.service';
 import { routes } from './app/app.routes';
 
 
@@ -24,7 +25,8 @@ bootstrapApplication(AppComponent, {
     
     provideAppInitializer(() => {
       const configService = inject(ConfigService);
-      return configService.loadAppConfig();
+      const brandService = inject(BrandService);
+      return Promise.all([configService.loadAppConfig(), brandService.loadBrand()]).then(() => undefined);
     })
   ]
 }).catch(console.error);

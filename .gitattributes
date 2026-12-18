@@ -1,0 +1,2 @@
+# Los scripts de arranque del contenedor deben tener finales de línea LF
+*.sh text eol=lf
