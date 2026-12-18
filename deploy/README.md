@@ -43,6 +43,13 @@ sudo visudo -c
 #    BRAND=bligraf   (o bissio)
 ```
 
+> **Importante:** `BRAND` tiene que llegar al contenedor del frontend.
+> - Si el servicio `auth-frontend` del compose usa `env_file: [.env]`, alcanza con el `.env`.
+> - Si usa `environment:` con una lista de variables (como en Viper), hay que agregar
+>   `BRAND: ${BRAND:?BRAND no definido}` a esa lista.
+>
+> Verificar con `docker exec auth-frontend printenv BRAND`. Sin `BRAND`, el frontend usa la marca Mirrow.
+
 En el primer despliegue, el script toma la imagen que está corriendo, la etiqueta
 como `auth-frontend:initial` / `auth-backend:initial` y la usa como respaldo.
 
