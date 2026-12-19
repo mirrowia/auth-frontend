@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -9,7 +9,11 @@ import { ReleaseNotesService } from '../../../../core/services/release-notes.ser
 import { ApplicationReleaseUpdates } from '../../../../core/models/release-notes.model';
 import { ReleaseNotesDrawerComponent } from '../../components/release-notes-drawer/release-notes-drawer.component';
 import { SupportReportDrawerComponent } from '../../components/support-report-drawer/support-report-drawer.component';
-import { SupportReportService } from '../../../../core/services/support-report.service';
+import {
+  SUPPORT_MAIL_NOT_CONFIGURED_MESSAGE,
+  SupportReportService,
+} from '../../../../core/services/support-report.service';
+import { SupportContext } from '../../../../core/models/support-report.model';
 
 @Component({
   selector: 'app-application-selection',
@@ -40,12 +44,30 @@ export class ApplicationSelectionComponent implements OnInit {
   /** Reportes por revisar (solo ADMIN / SUPERADMIN de AUTH). */
   supportReviewCount = signal(0);
 
+  /** Datos de reportes; null mientras carga o si falló (el ícono queda habilitado). */
+  supportContext = signal<SupportContext | null>(null);
+
+  readonly supportDisabledMessage = SUPPORT_MAIL_NOT_CONFIGURED_MESSAGE;
+
+  /**
+   * Sin cuenta de correo, los usuarios comunes no pueden abrir la ventana.
+   * ADMIN y SUPERADMIN sí, para revisar o rechazar reportes pendientes.
+   */
+  readonly supportDisabled = computed(() => {
+    const context = this.supportContext();
+    return context !== null && !context.mailConfigured && !context.reviewer;
+  });
+
   ngOnInit(): void {
     this.loadApplications();
     this.loadSupportReviewCount();
   }
 
   openSupport(): void {
+    if (this.supportDisabled()) {
+      return;
+    }
+
     this.supportOpen.set(true);
   }
 
@@ -56,6 +78,8 @@ export class ApplicationSelectionComponent implements OnInit {
   private loadSupportReviewCount(): void {
     this.supportReportService.getContext().subscribe({
       next: context => {
+        this.supportContext.set(context);
+
         if (!context.reviewer) {
           return;
         }

@@ -13,6 +13,8 @@ export interface SupportApplicationOption {
 export interface SupportContext {
   /** ADMIN o SUPERADMIN en AUTH: envía sin aprobación y revisa los de otros. */
   reviewer: boolean;
+  /** Hay una cuenta de correo configurada; sin ella no se pueden crear ni enviar reportes. */
+  mailConfigured: boolean;
   applications: SupportApplicationOption[];
 }
 

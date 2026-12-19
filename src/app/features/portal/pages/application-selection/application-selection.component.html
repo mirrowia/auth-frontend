@@ -11,13 +11,18 @@
 
       <!-- Acciones -->
       <div class="flex items-center justify-end gap-3">
-        <!-- Reportes y consultas -->
+        <!-- Reportes y consultas. El aviso va en el contenedor: algunos navegadores
+             no muestran el title de un botón deshabilitado. -->
+        <span
+          class="inline-flex"
+          [title]="supportDisabled() ? supportDisabledMessage : 'Reportar un problema o enviar una consulta'"
+        >
         <button
           type="button"
           (click)="openSupport()"
-          class="relative cursor-pointer rounded-lg border border-(--color-border) bg-(--color-surface) p-2 text-(--color-text-muted) transition-colors hover:border-(--color-primary) hover:text-(--color-primary)"
-          title="Reportar un problema o enviar una consulta"
-          aria-label="Reportar un problema o enviar una consulta"
+          [disabled]="supportDisabled()"
+          class="relative cursor-pointer rounded-lg border border-(--color-border) bg-(--color-surface) p-2 text-(--color-text-muted) transition-colors hover:border-(--color-primary) hover:text-(--color-primary) disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-(--color-border) disabled:hover:text-(--color-text-muted)"
+          [attr.aria-label]="supportDisabled() ? supportDisabledMessage : 'Reportar un problema o enviar una consulta'"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -44,6 +49,7 @@
             </span>
           }
         </button>
+        </span>
 
         <button
           type="button"

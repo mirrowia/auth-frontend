@@ -13,6 +13,7 @@ import {
   SUPPORT_IMAGE_TYPES,
   SUPPORT_MAX_IMAGES,
   SUPPORT_MAX_IMAGE_BYTES,
+  SUPPORT_MAIL_NOT_CONFIGURED_MESSAGE,
   SUPPORT_MAX_MESSAGE_LENGTH,
   SupportReportService,
 } from '../../../../core/services/support-report.service';
@@ -73,9 +74,15 @@ export class SupportReportDrawerComponent implements OnInit, OnDestroy {
 
   readonly isReviewer = computed(() => this.context()?.reviewer ?? false);
 
+  /** Sin cuenta de correo no se pueden crear ni enviar reportes. */
+  readonly mailConfigured = computed(() => this.context()?.mailConfigured ?? false);
+
+  readonly mailNotConfiguredMessage = SUPPORT_MAIL_NOT_CONFIGURED_MESSAGE;
+
   readonly canSubmit = computed(
     () =>
       !this.submitting() &&
+      this.mailConfigured() &&
       this.applicationCode() !== '' &&
       this.message().trim().length > 0 &&
       this.message().length <= this.maxMessageLength,
@@ -303,6 +310,10 @@ export class SupportReportDrawerComponent implements OnInit, OnDestroy {
   }
 
   approve(report: SupportReport): void {
+    if (!this.mailConfigured()) {
+      return;
+    }
+
     this.actionId.set(report.id);
     this.listError.set('');
 

@@ -14,6 +14,10 @@ export const SUPPORT_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 export const SUPPORT_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 export const SUPPORT_MAX_MESSAGE_LENGTH = 10000;
 
+/** Aviso cuando no hay cuenta de correo configurada. */
+export const SUPPORT_MAIL_NOT_CONFIGURED_MESSAGE =
+  'Falta configurar una cuenta de correo. Un SUPERADMIN debe cargarla en Administración → Cuenta de correo.';
+
 @Injectable({
   providedIn: 'root',
 })
