@@ -8,7 +8,7 @@
         {
           "tipo": "nuevo",
           "texto": "Panel de novedades: un punto en cada aplicación avisa cuando hay cambios nuevos y podés ver qué cambió en cada versión.",
-          "visible": true,
+          "visible": false,
           "origen": "frontend"
         },
         {
