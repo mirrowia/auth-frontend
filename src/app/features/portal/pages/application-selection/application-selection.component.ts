@@ -8,17 +8,20 @@ import { ConfigService } from '../../../../core/services/config.service';
 import { ReleaseNotesService } from '../../../../core/services/release-notes.service';
 import { ApplicationReleaseUpdates } from '../../../../core/models/release-notes.model';
 import { ReleaseNotesDrawerComponent } from '../../components/release-notes-drawer/release-notes-drawer.component';
+import { SupportReportDrawerComponent } from '../../components/support-report-drawer/support-report-drawer.component';
+import { SupportReportService } from '../../../../core/services/support-report.service';
 
 @Component({
   selector: 'app-application-selection',
   standalone: true,
-  imports: [CommonModule, ReleaseNotesDrawerComponent],
+  imports: [CommonModule, ReleaseNotesDrawerComponent, SupportReportDrawerComponent],
   templateUrl: './application-selection.component.html'
 })
 export class ApplicationSelectionComponent implements OnInit {
   private readonly configService = inject(ConfigService);
   private readonly authService = inject(AuthService);
   private readonly releaseNotesService = inject(ReleaseNotesService);
+  private readonly supportReportService = inject(SupportReportService);
   private readonly router = inject(Router);
 
   applications = signal<UserApplicationRole[]>([]);
@@ -31,8 +34,39 @@ export class ApplicationSelectionComponent implements OnInit {
   /** Aplicación cuyas novedades se están mostrando. */
   releaseNotesApplication = signal<UserApplicationRole | null>(null);
 
+  /** Ventana de reportes y consultas. */
+  supportOpen = signal(false);
+
+  /** Reportes por revisar (solo ADMIN / SUPERADMIN de AUTH). */
+  supportReviewCount = signal(0);
+
   ngOnInit(): void {
     this.loadApplications();
+    this.loadSupportReviewCount();
+  }
+
+  openSupport(): void {
+    this.supportOpen.set(true);
+  }
+
+  /**
+   * Indicador de reportes por revisar. No bloquea el portal:
+   * si falla, simplemente no se muestra.
+   */
+  private loadSupportReviewCount(): void {
+    this.supportReportService.getContext().subscribe({
+      next: context => {
+        if (!context.reviewer) {
+          return;
+        }
+
+        this.supportReportService.getForReview().subscribe({
+          next: reports => this.supportReviewCount.set(reports.length),
+          error: () => this.supportReviewCount.set(0),
+        });
+      },
+      error: () => this.supportReviewCount.set(0),
+    });
   }
 
   private loadApplications(): void {

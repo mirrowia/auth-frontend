@@ -15,5 +15,14 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./user/pages/users-page/users-page.component')
         .then(m => m.UsersPageComponent)
+  },
+  {
+    path: 'mail-config',
+    canActivate: [
+      roleGuard('AUTH', ['SUPERADMIN'])
+    ],
+    loadComponent: () =>
+      import('./mail-config/pages/mail-config-page/mail-config-page.component')
+        .then(m => m.MailConfigPageComponent)
   }
 ];

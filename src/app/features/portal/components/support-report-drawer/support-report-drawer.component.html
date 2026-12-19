@@ -1,0 +1,500 @@
+<div class="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="support-title">
+  <!-- Overlay -->
+  <button
+    type="button"
+    class="absolute inset-0 h-full w-full cursor-pointer bg-black/40 backdrop-blur-[2px]"
+    aria-label="Cerrar"
+    (click)="onClose()"
+  ></button>
+
+  <!-- Drawer -->
+  <aside
+    class="absolute right-0 top-0 flex h-full w-full max-w-xl flex-col bg-(--color-surface) shadow-2xl"
+  >
+    <!-- Header -->
+    <div class="flex items-start justify-between border-b border-(--color-border) px-6 py-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-(--color-primary)">Soporte</p>
+
+        <h2 id="support-title" class="mt-1 text-xl font-semibold text-(--color-text)">
+          Reportes y consultas
+        </h2>
+      </div>
+
+      <button
+        type="button"
+        class="cursor-pointer rounded-lg p-2 text-(--color-text-muted) transition hover:bg-gray-100 hover:text-(--color-text)"
+        aria-label="Cerrar"
+        (click)="onClose()"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Pestañas -->
+    <div class="flex gap-1 border-b border-(--color-border) px-6" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'new'"
+        (click)="selectTab('new')"
+        class="-mb-px cursor-pointer border-b-2 px-3 py-3 text-sm font-medium transition-colors"
+        [class]="
+          tab() === 'new'
+            ? 'border-(--color-primary) text-(--color-primary)'
+            : 'border-transparent text-(--color-text-muted) hover:text-(--color-text)'
+        "
+      >
+        Nuevo
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="tab() === 'mine'"
+        (click)="selectTab('mine')"
+        class="-mb-px cursor-pointer border-b-2 px-3 py-3 text-sm font-medium transition-colors"
+        [class]="
+          tab() === 'mine'
+            ? 'border-(--color-primary) text-(--color-primary)'
+            : 'border-transparent text-(--color-text-muted) hover:text-(--color-text)'
+        "
+      >
+        Mis reportes
+      </button>
+
+      @if (isReviewer()) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="tab() === 'review'"
+          (click)="selectTab('review')"
+          class="-mb-px flex cursor-pointer items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium transition-colors"
+          [class]="
+            tab() === 'review'
+              ? 'border-(--color-primary) text-(--color-primary)'
+              : 'border-transparent text-(--color-text-muted) hover:text-(--color-text)'
+          "
+        >
+          Por revisar
+          @if ((review()?.length ?? 0) > 0) {
+            <span
+              class="rounded-full bg-(--color-primary) px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white"
+            >
+              {{ review()?.length }}
+            </span>
+          }
+        </button>
+      }
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-6 py-6">
+      @if (contextError()) {
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {{ contextError() }}
+        </div>
+      } @else if (!context()) {
+        <div class="flex justify-center py-16">
+          <div
+            class="h-8 w-8 animate-spin rounded-full border-4 border-(--color-border) border-t-(--color-primary)"
+          ></div>
+        </div>
+      } @else {
+        @switch (tab()) {
+          @case ('new') {
+            <!-- Nuevo reporte -->
+            <form class="space-y-5" (ngSubmit)="submit()">
+              <!-- Tipo -->
+              <fieldset>
+                <legend class="mb-2 text-sm font-medium text-(--color-text)">Tipo</legend>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    (click)="type.set('PROBLEMA')"
+                    [attr.aria-pressed]="type() === 'PROBLEMA'"
+                    class="cursor-pointer rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors"
+                    [class]="
+                      type() === 'PROBLEMA'
+                        ? 'border-(--color-primary) bg-(--color-primary) text-white'
+                        : 'border-(--color-border) text-(--color-text-muted) hover:border-(--color-primary) hover:text-(--color-primary)'
+                    "
+                  >
+                    Reporte de problema
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="type.set('CONSULTA')"
+                    [attr.aria-pressed]="type() === 'CONSULTA'"
+                    class="cursor-pointer rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors"
+                    [class]="
+                      type() === 'CONSULTA'
+                        ? 'border-(--color-primary) bg-(--color-primary) text-white'
+                        : 'border-(--color-border) text-(--color-text-muted) hover:border-(--color-primary) hover:text-(--color-primary)'
+                    "
+                  >
+                    Consulta o solicitud
+                  </button>
+                </div>
+              </fieldset>
+
+              <!-- Aplicación -->
+              <div>
+                <label for="support-application" class="mb-2 block text-sm font-medium text-(--color-text)">
+                  Aplicación
+                </label>
+
+                <select
+                  id="support-application"
+                  name="applicationCode"
+                  [ngModel]="applicationCode()"
+                  (ngModelChange)="applicationCode.set($event)"
+                  class="w-full cursor-pointer rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2.5 text-sm text-(--color-text) outline-none focus:border-(--color-primary)"
+                >
+                  <option value="" disabled>Seleccioná una aplicación</option>
+                  @for (application of context()!.applications; track application.code) {
+                    <option [value]="application.code">{{ getApplicationDisplayName(application) }}</option>
+                  }
+                </select>
+              </div>
+
+              <!-- Aviso para problemas -->
+              @if (type() === 'PROBLEMA') {
+                <div class="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+                  Si se trata de un error al usar la aplicación, indicá
+                  <strong>a qué hora ocurrió</strong>. El error tiene que haber ocurrido
+                  <strong>hoy</strong>: al reporte se adjuntan automáticamente los registros (logs)
+                  del día, y la hora nos ayuda a encontrar el problema.
+                </div>
+              }
+
+              <!-- Mensaje -->
+              <div>
+                <label for="support-message" class="mb-2 block text-sm font-medium text-(--color-text)">
+                  Mensaje
+                </label>
+
+                <textarea
+                  id="support-message"
+                  name="message"
+                  rows="8"
+                  [maxlength]="maxMessageLength"
+                  [ngModel]="message()"
+                  (ngModelChange)="message.set($event)"
+                  (paste)="onPaste($event)"
+                  [placeholder]="
+                    type() === 'PROBLEMA'
+                      ? 'Describí qué estabas haciendo, qué pasó y a qué hora. Podés pegar capturas de pantalla acá.'
+                      : 'Contanos tu consulta o la mejora que necesitás. Podés pegar capturas de pantalla acá.'
+                  "
+                  class="w-full resize-y rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2.5 text-sm text-(--color-text) outline-none focus:border-(--color-primary)"
+                ></textarea>
+
+                <p class="mt-1 text-xs text-(--color-text-muted)">
+                  Para adjuntar una captura, copiala y pegala en el mensaje (Ctrl+V).
+                </p>
+              </div>
+
+              <!-- Imágenes -->
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-(--color-text)">
+                    Imágenes ({{ images().length }}/{{ maxImages }})
+                  </span>
+
+                  <label
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-(--color-border) px-3 py-1.5 text-sm font-medium text-(--color-text-muted) transition-colors hover:border-(--color-primary) hover:text-(--color-primary)"
+                    [class.pointer-events-none]="images().length >= maxImages"
+                    [class.opacity-50]="images().length >= maxImages"
+                  >
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="m18.375 12.739-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13"
+                      />
+                    </svg>
+                    Adjuntar
+                    <input
+                      type="file"
+                      class="hidden"
+                      multiple
+                      [accept]="acceptedImages"
+                      [disabled]="images().length >= maxImages"
+                      (change)="onFilesSelected($event)"
+                    />
+                  </label>
+                </div>
+
+                @if (images().length > 0) {
+                  <ul class="mt-3 grid grid-cols-3 gap-3">
+                    @for (image of images(); track image.url; let index = $index) {
+                      <li class="group relative overflow-hidden rounded-lg border border-(--color-border)">
+                        <img [src]="image.url" [alt]="image.file.name" class="h-24 w-full object-cover" />
+
+                        <button
+                          type="button"
+                          (click)="removeImage(index)"
+                          class="absolute right-1 top-1 cursor-pointer rounded-full bg-black/60 p-1 text-white transition hover:bg-black/80"
+                          [attr.aria-label]="'Quitar ' + image.file.name"
+                        >
+                          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+
+                        <p class="truncate px-2 py-1 text-[11px] text-(--color-text-muted)">{{ image.file.name }}</p>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              @if (!isReviewer()) {
+                <p class="text-xs text-(--color-text-muted)">
+                  El reporte quedará pendiente hasta que un administrador lo apruebe. Podés seguir su
+                  estado en "Mis reportes".
+                </p>
+              }
+
+              @if (formError()) {
+                <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {{ formError() }}
+                </div>
+              }
+
+              @if (successMessage()) {
+                <div
+                  class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+                >
+                  {{ successMessage() }}
+                </div>
+              }
+
+              <div class="flex justify-end">
+                <button
+                  type="submit"
+                  [disabled]="!canSubmit()"
+                  class="cursor-pointer rounded-lg bg-(--color-primary) px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  @if (submitting()) {
+                    Enviando…
+                  } @else if (isReviewer()) {
+                    Enviar
+                  } @else {
+                    Enviar para aprobación
+                  }
+                </button>
+              </div>
+            </form>
+          }
+
+          @case ('mine') {
+            <!-- Mis reportes -->
+            @if (listError()) {
+              <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {{ listError() }}
+              </div>
+            }
+
+            @if (mine() === null) {
+              <div class="flex justify-center py-16">
+                <div
+                  class="h-8 w-8 animate-spin rounded-full border-4 border-(--color-border) border-t-(--color-primary)"
+                ></div>
+              </div>
+            } @else if (mine()!.length === 0) {
+              <p class="py-16 text-center text-sm text-(--color-text-muted)">Todavía no creaste reportes.</p>
+            } @else {
+              <ul class="space-y-4">
+                @for (report of mine(); track report.id) {
+                  <li class="rounded-lg border border-(--color-border) p-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-semibold text-(--color-text)">#{{ report.id }}</span>
+                      <span class="text-sm text-(--color-text)">{{ typeLabel(report.type) }}</span>
+                      <span
+                        class="ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset"
+                        [class]="statusClass(report.status)"
+                      >
+                        {{ statusLabel(report.status) }}
+                      </span>
+                    </div>
+
+                    <p class="mt-1 text-xs text-(--color-text-muted)">
+                      {{ getApplicationDisplayName(report) }} · {{ formatDateTime(report.createdAt) }}
+                    </p>
+
+                    <p class="mt-3 line-clamp-4 whitespace-pre-line text-sm text-(--color-text)">{{ report.message }}</p>
+
+                    @if (report.status === 'RECHAZADO') {
+                      <p class="mt-3 text-xs text-red-700">
+                        Rechazado por {{ report.reviewedBy }} el {{ formatDateTime(report.reviewedAt) }}
+                        @if (report.rejectionReason) {
+                          : {{ report.rejectionReason }}
+                        }
+                      </p>
+                    }
+
+                    @if (report.status === 'ENVIADO') {
+                      <p class="mt-3 text-xs text-(--color-text-muted)">
+                        Enviado el {{ formatDateTime(report.sentAt) }}
+                      </p>
+                    }
+
+                    @if (visibleAttachments(report, false).length > 0 || hasLogs(report)) {
+                      <div class="mt-3 flex flex-wrap gap-2">
+                        @for (attachment of visibleAttachments(report, false); track attachment.id) {
+                          <button
+                            type="button"
+                            (click)="openAttachment(report, attachment)"
+                            class="cursor-pointer rounded-md border border-(--color-border) px-2 py-1 text-xs text-(--color-text-muted) transition hover:border-(--color-primary) hover:text-(--color-primary)"
+                          >
+                            {{ attachment.fileName }}
+                          </button>
+                        }
+
+                        @if (hasLogs(report)) {
+                          <span class="rounded-md bg-(--color-background) px-2 py-1 text-xs text-(--color-text-muted)">
+                            Logs del día adjuntos
+                          </span>
+                        }
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          }
+
+          @case ('review') {
+            <!-- Por revisar (admin / superadmin) -->
+            @if (listError()) {
+              <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {{ listError() }}
+              </div>
+            }
+
+            @if (review() === null) {
+              <div class="flex justify-center py-16">
+                <div
+                  class="h-8 w-8 animate-spin rounded-full border-4 border-(--color-border) border-t-(--color-primary)"
+                ></div>
+              </div>
+            } @else if (review()!.length === 0) {
+              <p class="py-16 text-center text-sm text-(--color-text-muted)">No hay reportes por revisar.</p>
+            } @else {
+              <ul class="space-y-4">
+                @for (report of review(); track report.id) {
+                  <li class="rounded-lg border border-(--color-border) p-4">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm font-semibold text-(--color-text)">#{{ report.id }}</span>
+                      <span class="text-sm text-(--color-text)">{{ typeLabel(report.type) }}</span>
+                      <span
+                        class="ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset"
+                        [class]="statusClass(report.status)"
+                      >
+                        {{ statusLabel(report.status) }}
+                      </span>
+                    </div>
+
+                    <p class="mt-1 text-xs text-(--color-text-muted)">
+                      {{ report.userFullName }} ({{ report.username }}) ·
+                      {{ getApplicationDisplayName(report) }} · {{ formatDateTime(report.createdAt) }}
+                    </p>
+
+                    <p class="mt-3 whitespace-pre-line text-sm text-(--color-text)">{{ report.message }}</p>
+
+                    @if (report.attachments.length > 0) {
+                      <div class="mt-3 flex flex-wrap gap-2">
+                        @for (attachment of visibleAttachments(report, true); track attachment.id) {
+                          <button
+                            type="button"
+                            (click)="openAttachment(report, attachment)"
+                            class="cursor-pointer rounded-md border border-(--color-border) px-2 py-1 text-xs text-(--color-text-muted) transition hover:border-(--color-primary) hover:text-(--color-primary)"
+                          >
+                            {{ attachment.kind === 'LOG' ? 'Logs: ' : '' }}{{ attachment.fileName }}
+                            ({{ formatSize(attachment.sizeBytes) }})
+                          </button>
+                        }
+                      </div>
+                    }
+
+                    @if (report.logsError) {
+                      <p class="mt-3 text-xs text-amber-700">{{ report.logsError }}</p>
+                    }
+
+                    @if (report.sendError) {
+                      <p class="mt-3 text-xs text-orange-700">Último intento de envío: {{ report.sendError }}</p>
+                    }
+
+                    @if (rejectingId() === report.id) {
+                      <div class="mt-4 space-y-2">
+                        <label [for]="'reject-' + report.id" class="block text-xs font-medium text-(--color-text)">
+                          Motivo del rechazo (opcional)
+                        </label>
+                        <textarea
+                          [id]="'reject-' + report.id"
+                          rows="3"
+                          maxlength="1000"
+                          [ngModel]="rejectReason()"
+                          (ngModelChange)="rejectReason.set($event)"
+                          class="w-full rounded-lg border border-(--color-border) bg-(--color-surface) px-3 py-2 text-sm text-(--color-text) outline-none focus:border-(--color-primary)"
+                        ></textarea>
+
+                        <div class="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            (click)="cancelReject()"
+                            class="cursor-pointer rounded-lg border border-(--color-border) px-3 py-1.5 text-sm text-(--color-text-muted) transition hover:text-(--color-text)"
+                          >
+                            Cancelar
+                          </button>
+                          <button
+                            type="button"
+                            [disabled]="actionId() === report.id"
+                            (click)="confirmReject(report)"
+                            class="cursor-pointer rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            Rechazar
+                          </button>
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="mt-4 flex justify-end gap-2">
+                        <button
+                          type="button"
+                          [disabled]="actionId() === report.id"
+                          (click)="startReject(report)"
+                          class="cursor-pointer rounded-lg border border-(--color-border) px-3 py-1.5 text-sm font-medium text-(--color-text-muted) transition hover:border-red-300 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Rechazar
+                        </button>
+                        <button
+                          type="button"
+                          [disabled]="actionId() === report.id"
+                          (click)="approve(report)"
+                          class="cursor-pointer rounded-lg bg-(--color-primary) px-3 py-1.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          @if (actionId() === report.id) {
+                            Enviando…
+                          } @else if (report.status === 'ERROR_ENVIO') {
+                            Reintentar envío
+                          } @else {
+                            Aprobar y enviar
+                          }
+                        </button>
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          }
+        }
+      }
+    </div>
+  </aside>
+</div>

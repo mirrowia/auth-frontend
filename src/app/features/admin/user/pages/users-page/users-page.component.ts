@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { UserPasswordDrawerComponent, ChangePasswordEvent } from '../../components/user-password-drawer/user-password-drawer.component';
+import { AdminNavComponent } from '../../../components/admin-nav/admin-nav.component';
 
 @Component({
   selector: 'app-users-page',
@@ -20,7 +21,8 @@ import { UserPasswordDrawerComponent, ChangePasswordEvent } from '../../componen
     FormsModule,
     UserTableComponent,
     UserFormDrawerComponent,
-    UserPasswordDrawerComponent
+    UserPasswordDrawerComponent,
+    AdminNavComponent
 ],
   templateUrl: './users-page.component.html'
 })
