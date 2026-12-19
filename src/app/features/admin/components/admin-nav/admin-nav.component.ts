@@ -24,6 +24,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 export class AdminNavComponent {
   readonly items = [
     { path: '/admin/users', label: 'Usuarios' },
-    { path: '/admin/mail-config', label: 'Correo de reportes' },
+    { path: '/admin/mail-config', label: 'Cuenta de correo' },
   ];
 }

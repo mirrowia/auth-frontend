@@ -23,9 +23,9 @@
 
     <!-- Header -->
     <section class="mb-8">
-      <h1 class="text-3xl font-bold text-(--color-text)">Correo de reportes</h1>
+      <h1 class="text-3xl font-bold text-(--color-text)">Cuenta de correo</h1>
       <p class="mt-2 text-(--color-text-muted)">
-        Cuenta que envía los reportes y consultas creados desde el portal.
+        Cuenta que envía los reportes del portal y los correos de recuperación de contraseña.
       </p>
     </section>
 
@@ -61,7 +61,7 @@
               Sin configurar
             </span>
             <span class="text-xs text-(--color-text-muted)">
-              Hasta configurarla, los reportes quedan pendientes de envío.
+              Hasta configurarla no se envían correos: los reportes quedan pendientes de envío y no funciona la recuperación de contraseña.
             </span>
           }
         </div>
@@ -171,7 +171,7 @@
               type="button"
               (click)="sendTest()"
               [disabled]="!configured() || testing() || saving()"
-              [title]="configured() ? 'Envía un correo al destinatario de los reportes' : 'Guardá la configuración primero'"
+              [title]="configured() ? 'Envía un correo de prueba al destinatario de los reportes' : 'Guardá la configuración primero'"
               class="cursor-pointer rounded-lg border border-(--color-border) px-5 py-2.5 text-sm font-medium text-(--color-text-muted) transition hover:border-(--color-primary) hover:text-(--color-primary) disabled:cursor-not-allowed disabled:opacity-50"
             >
               {{ testing() ? 'Enviando…' : 'Enviar correo de prueba' }}

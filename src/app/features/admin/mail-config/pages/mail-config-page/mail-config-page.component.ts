@@ -7,7 +7,8 @@ import { MailConfig } from '../../../../../core/models/mail-config.model';
 import { MailConfigService } from '../../../../../core/services/mail-config.service';
 
 /**
- * Cuenta SMTP que envía los reportes del portal (tabla mail_config).
+ * Cuenta SMTP que envía los reportes del portal y la recuperación de
+ * contraseña (tabla mail_config).
  * La contraseña nunca se muestra: vacía, se conserva la guardada.
  */
 @Component({
